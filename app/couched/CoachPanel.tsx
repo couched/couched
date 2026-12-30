@@ -35,6 +35,8 @@ interface Note {
   sources: Source[];
   /** Things they could say, shown instead of the answer in words. */
   suggested?: Suggestions | null | undefined;
+  /** The change it made to the patient, to look at from here: on a phone the panel covers the room. */
+  changeId?: string | null;
   failed?: boolean;
   /** What is being done, while there's no answer yet. */
   work?: string;
@@ -46,7 +48,7 @@ interface Note {
 type About = NonNullable<Parameters<typeof api.askCoach>[0]["about"]>;
 
 /** What a button does; what it gives back is the answer. */
-type Job = () => Promise<string | Suggestions>;
+type Job = () => Promise<Suggestions | { answer: string; changeId: string | null }>;
 
 export interface CoachChat {
   notes: Note[];
@@ -66,11 +68,14 @@ const opened = (notes: CoachNote[]): Note[] => notes.map((note, n) => ({ id: -1 
 const inWords = ({ suggestions }: Suggestions) =>
   suggestions.map(({ name, say, why }) => `${name}: “${say}” ${why}`).join("\n");
 
-/** One conversation with the Coach about one thing. `onAction` gets whatever it was asked to do. */
+/**
+ * One conversation with the Coach about one thing. `onAction` gets whatever it
+ * was asked to do, and gives back which change it made to the patient, if it did.
+ */
 export function useCoachChat(
   place: { sessionId: string | null; sceneId: string | null },
   before: CoachNote[],
-  onAction: (answer: CoachAnswer) => Promise<void> | void,
+  onAction: (answer: CoachAnswer) => Promise<string | null> | null,
 ): CoachChat {
   const [notes, setNotes] = useState<Note[]>(() => opened(before));
   const [asking, setAsking] = useState(false);
@@ -98,9 +103,11 @@ export function useCoachChat(
       .slice(-16);
     setAsking(true);
     setNotes((list) => [...list, { id, question, about, answer: null, sources: [] }]);
-    const settle = (answer: string, sources: Source[] = [], failed = false) =>
+    const settle = (answer: string, sources: Source[] = [], more: Partial<Note> = {}) =>
       setNotes((list) =>
-        list.map((note) => (note.id === id ? { ...note, answer, sources, failed } : note)),
+        list.map((note) =>
+          note.id === id ? { ...note, answer, sources, failed: false, ...more } : note,
+        ),
       );
     try {
       const answer = await api.askCoach({
@@ -116,8 +123,8 @@ export function useCoachChat(
         setNotes((list) =>
           list.map((note) => (note.id === id ? { ...note, work: "Making the change…" } : note)),
         );
-        await onAction(answer);
-        return settle(answer.reply.trim() || "Done.", answer.sources);
+        const changeId = await onAction(answer);
+        return settle(answer.reply.trim() || "Done.", answer.sources, { changeId });
       }
       settle(
         answer.reply.trim() ||
@@ -130,7 +137,7 @@ export function useCoachChat(
       );
       if (answer.action !== "none") await onAction(answer);
     } catch (err) {
-      if (isHere()) settle(problem(err), [], true);
+      if (isHere()) settle(problem(err), [], { failed: true });
     } finally {
       if (isHere()) setAsking(false);
     }
@@ -144,12 +151,7 @@ export function useCoachChat(
     const settle = (settled: Partial<Note>) =>
       setNotes((list) => list.map((note) => (note.id === id ? { ...note, ...settled } : note)));
     await job().then(
-      (given) =>
-        settle(
-          typeof given === "string"
-            ? { answer: given }
-            : { answer: inWords(given), suggested: given },
-        ),
+      (given) => settle("answer" in given ? given : { answer: inWords(given), suggested: given }),
       (err: unknown) => settle({ answer: problem(err), failed: true }),
     );
     if (isHere()) setAsking(false);
@@ -191,6 +193,8 @@ interface Props {
   lastLine?: { name: string; text: string; turnIdx?: number } | null;
   /** Makes the patient different: "more guarded". */
   onChange?: (change: string) => void;
+  /** Shows what one change did. */
+  onWhatChanged?: (changeId: string) => void;
   /** Puts one of them in the box to the patient, to change or send. */
   onUse?: (words: string) => void;
   open: boolean;
@@ -198,7 +202,17 @@ interface Props {
   box: RefObject<HTMLTextAreaElement | null>;
 }
 
-export function CoachPanel({ chat, asks, lastLine, onChange, onUse, open, onOpen, box }: Props) {
+export function CoachPanel({
+  chat,
+  asks,
+  lastLine,
+  onChange,
+  onWhatChanged,
+  onUse,
+  open,
+  onOpen,
+  box,
+}: Props) {
   const { notes, asking } = chat;
   const [text, setText] = useState("");
   const [tray, setTray] = useState<"views" | "questions" | "change" | null>(null);
@@ -369,6 +383,15 @@ export function CoachPanel({ chat, asks, lastLine, onChange, onUse, open, onOpen
                     ) : (
                       <CoachText text={note.answer} />
                     )}
+                    {note.changeId && onWhatChanged ? (
+                      <button
+                        className="small-btn"
+                        type="button"
+                        onClick={() => onWhatChanged(note.changeId!)}
+                      >
+                        What changed
+                      </button>
+                    ) : null}
                     {note.sources.length ? (
                       <details className="from">
                         <summary>Where this comes from</summary>

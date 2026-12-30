@@ -100,6 +100,7 @@ export function PracticeRoom({
       setPicked(asked.skill);
       if (scene) backToList();
     } else onCoachAction(asked);
+    return null;
   });
 
   const readSkills = useCallback(() => {

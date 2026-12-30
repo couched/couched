@@ -102,6 +102,35 @@ test("what could I say: a line from each point of view, into the box and no furt
   await expect(patientSays(page)).toHaveCount(1);
 });
 
+test("a change asked of the Coach can be looked at from the answer, with the Coach still open", async ({
+  page,
+}) => {
+  await signUp(page);
+  await inSession(page);
+  await say(page, "What brings you here?");
+  await openPanel(page, "Coach");
+  const coach = page.locator(".coach-notes");
+  const asked = page.getByRole("textbox", { name: "Ask your coach" });
+  await asked.fill("Make her more guarded");
+  await asked.press("Enter");
+  // On a phone the Coach covers the room, so a click there would not get through.
+  const look = coach.getByRole("button", { name: "What changed" });
+  const card = page.locator(".what-changed");
+  // Closing the card leaves the Coach as it was.
+  for (const close of [
+    () => card.getByRole("button", { name: "Close" }).click(),
+    () => page.keyboard.press("Escape"),
+  ]) {
+    await look.click();
+    await expect(card.locator("ins").first()).toContainText("Says as little as she can.");
+    await close();
+    await expect(card).toBeHidden();
+    await expect(look).toBeVisible();
+  }
+  // And the line in the room, there without a reload.
+  await expect(page.locator(".room-note", { hasText: "more guarded" })).toHaveCount(1);
+});
+
 test("the full profile opens beside their name, secrets behind one more click, and can be rewritten", async ({
   page,
 }) => {

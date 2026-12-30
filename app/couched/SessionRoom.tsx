@@ -99,9 +99,10 @@ export function SessionRoom({
         setEnding(false);
         await talk.end();
       } else if (answer.action === "change_patient" && answer.change)
-        await talk.change(answer.change);
+        return talk.change(answer.change);
       else if (answer.action === "show_changes") setChanges({ id: null });
       else onCoachAction(answer);
+      return null;
     },
   );
 
@@ -142,8 +143,8 @@ export function SessionRoom({
 
   const changeThem = (how: string) =>
     void coach.carry(`Make ${first} ${how}`, `Changing ${first}…`, async () => {
-      await talk.change(how);
-      return "Done. You’ll notice from the next reply.";
+      const changeId = await talk.change(how);
+      return { answer: "Done. You’ll notice from the next reply.", changeId };
     });
   /** Five ways to answer what they last said, in the Coach's panel, where they stay. */
   const suggest = () => {
@@ -442,6 +443,7 @@ export function SessionRoom({
           first,
         })}
         onChange={changeThem}
+        onWhatChanged={(id) => setChanges({ id })}
         {...(ended ? {} : { onUse: use })}
         lastLine={lastWords ? { name: first, text: lastWords.text, turnIdx: lastWords.idx } : null}
         open={coachOpen}

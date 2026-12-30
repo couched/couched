@@ -135,7 +135,7 @@ it("changes the patient once the reply on its way has come", async () => {
   vi.spyOn(api, "getSession").mockResolvedValue(SESSION);
   const { result } = session();
   let sending!: Promise<void>;
-  let changing!: Promise<void>;
+  let changing!: Promise<string | null>;
   act(() => {
     sending = result.current.send("How are you?");
     changing = result.current.change("more guarded");

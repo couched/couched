@@ -28,9 +28,13 @@ interface Asked {
 
 /** An answer for each job, found by how the job describes the result it wants. */
 const JOBS: [begins: string, answer: (asked: Asked) => unknown][] = [
+  // The longer one first: a job is found by how its description begins.
+  [
+    "The full patient profile after the change",
+    () => ({ ...RUTH, hidden: { ...RUTH.hidden, attitude: "Says as little as she can." } }),
+  ],
   ["The full patient profile", () => RUTH],
   ["The facts their profile gives", () => ({ age: null, pronouns: null, occupation: null })],
-  // The longer one first: a job is found by how its description begins.
   [
     "What the patient says as they leave",
     () => ({ reply: "*picks up her bag* Same time next week, then?", weeks: 1 }),
@@ -51,10 +55,14 @@ const JOBS: [begins: string, answer: (asked: Asked) => unknown][] = [
     "Your reply to the therapist",
     ({ system, text }): CoachTurn => ({
       reply: "You talk, they answer. Ask me anything on the way.",
-      action: /^(?:delete|remove) /i.test(text) ? "delete_patient" : "none",
+      action: /^(?:delete|remove) /i.test(text)
+        ? "delete_patient"
+        : /^make /i.test(text)
+          ? "change_patient"
+          : "none",
       description: null,
       patientId: /^- id ([^:]+):/m.exec(system)?.[1] ?? null,
-      change: null,
+      change: /^make \w+ (.+)/i.exec(text)?.[1] ?? null,
       skill: null,
       sources: [],
     }),

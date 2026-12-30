@@ -331,6 +331,32 @@ it("takes nothing back while the feedback is being written", async () => {
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Take back" }).disabled).toBe(false);
 });
 
+it("shows what a change did from the Coach's answer, and offers nothing when nothing changed", async () => {
+  open();
+  for (const [n, changeId] of [null, "c1"].entries()) {
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Ask your coach" }),
+      "Make her quieter{Enter}",
+    );
+    await answer("ask-coach", {
+      reply: `Done, ${n}.`,
+      action: "change_patient",
+      description: null,
+      patientId: "p1",
+      change: "quieter",
+      skill: null,
+      sources: [],
+      chatId: null,
+    });
+    await answer("change-patient", { changed: [], changeId });
+    await answer("get-session", SESSION);
+    await screen.findByText(`Done, ${n}.`);
+    expect(screen.queryAllByRole("button", { name: "What changed" })).toHaveLength(n);
+  }
+  await userEvent.click(screen.getByRole("button", { name: "What changed" }));
+  await waitFor(() => expect(called).toContain("get-patient-changes"));
+});
+
 it("does nothing the Coach was asked for once you've left", async () => {
   const { unmount, onCoachAction } = open();
   await userEvent.type(

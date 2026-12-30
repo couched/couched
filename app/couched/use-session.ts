@@ -110,14 +110,17 @@ export function useSession(opened: SessionView, { onWords, onAside, onChanged }:
       await step(still, words, () => api.endSession(opened.id, words));
     });
 
-  /** The patient is different from their next reply on. Nobody can talk to them until it's done. Throws when it can't be done. */
-  const change = (how: string) =>
-    inTurn(async (still) => {
+  /** The patient is different from their next reply on. Nobody can talk to them until it's done. Throws when it can't be done. Gives back which change it was, to look at. */
+  async function change(how: string): Promise<string | null> {
+    let changeId: string | null = null;
+    await inTurn(async (still) => {
       setDoing({ said: null, typing: false, changing: true });
-      await api.change(opened.patientId, how);
+      ({ changeId } = await api.change(opened.patientId, how));
       const now = await api.getSession(opened.id);
       if (still()) setSession(now);
     });
+    return changeId;
+  }
 
   /** The same, with the profile rewritten by hand. */
   async function editProfile(edits: ProfileEdits): Promise<FullProfile> {
