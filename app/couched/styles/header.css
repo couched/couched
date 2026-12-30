@@ -9,6 +9,11 @@
   height: 68px;
   padding: 0 28px;
 }
+/* Where the whole page scrolls, it goes along: staying would put it over the text */
+.page:not(.authed) .bar,
+.admin .bar {
+  position: absolute;
+}
 .bar-left,
 .bar .right {
   display: flex;

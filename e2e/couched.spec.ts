@@ -622,6 +622,17 @@ test("deleting the account", async ({ page }) => {
   await expect(page.getByRole("alert")).toBeVisible();
 });
 
+test("the menu never lies over what you read", async ({ page }) => {
+  for (const path of ["/", "/how-it-works", "/privacy"]) {
+    await page.goto(path);
+    const menu = page.locator(".bar");
+    await expect(menu).toBeInViewport();
+    await page.setViewportSize({ width: page.viewportSize()!.width, height: 400 });
+    await page.evaluate(() => window.scrollTo(0, 200));
+    await expect(menu).not.toBeInViewport();
+  }
+});
+
 test("the page runs every script it means to, and is refused none", async ({ page }) => {
   const refused: string[] = [];
   page.on("console", (message) => {
