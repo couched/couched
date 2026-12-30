@@ -187,6 +187,8 @@ describe("search", () => {
   it("builds an OR query from plain words only", () => {
     expect(textQuery("Self-harm: what's 'safe'?) & | !")).toBe("self <-> harm | what | safe");
     expect(textQuery("!!")).toBeNull();
+    // Somebody breaking off, the way patients do.
+    expect(textQuery("I just- I was thinking-- maybe")).toBe("just | was | thinking | maybe");
     expect(textQuery("a flashback in session")).toBe("flashback");
     expect(textQuery("session")).toBe("session");
   });

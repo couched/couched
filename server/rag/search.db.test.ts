@@ -84,3 +84,8 @@ describe("searching what the feedback rests on", () => {
     expect((await documentPassages(["cbt"])).map((found) => found.id)).toEqual(["cbt#0", "cbt#1"]);
   });
 });
+
+it("still finds something when they break off in the middle", async () => {
+  const found = await searchKnowledge("I just- I can't-- it's the insomnia", { mode: "text" });
+  expect(found.map(({ id }) => id)).toContain("cbt#0");
+});

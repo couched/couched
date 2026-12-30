@@ -105,7 +105,9 @@ const EVERYWHERE = new Set(
 
 /** Words for an OR full-text query; anything that isn't a plain word is dropped, so input can't break the query. */
 export function textQuery(query: string): string | null {
-  const found = [...new Set(query.toLowerCase().match(/[a-z][a-z0-9-]{2,}/g) ?? [])];
+  // A dash only counts inside a word: "I just- I don't" breaks off, and would break the query too.
+  const words = query.toLowerCase().match(/[a-z][a-z0-9]*(?:-[a-z0-9]+)*/g) ?? [];
+  const found = [...new Set(words)].filter((word) => word.length > 2);
   const telling = found.filter((word) => !EVERYWHERE.has(word));
   const terms = (telling.length ? telling : found).slice(0, 40);
   return terms.length ? terms.map((term) => term.replace(/-/g, " <-> ")).join(" | ") : null;

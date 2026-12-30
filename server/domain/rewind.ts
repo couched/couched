@@ -41,7 +41,14 @@ export function rewindState(input: {
 
 /** Where the session is again once only `kept` is left. */
 export function rewindClock(kept: KindOfLine[]): { minutes: number; phase: "talk" | "closing" } {
-  const replies = kept.filter((line) => line.speaker === "therapist").length;
+  let timeUp = false;
+  let replies = 0;
+  for (const { speaker, kind } of kept) {
+    if (kind === "time-up") timeUp = true;
+    else if (kind === "running-over" || kind === "kept-talking") timeUp = false;
+    // A last question once time is up takes no time (steps.ts).
+    else if (speaker === "therapist" && !timeUp) replies += 1;
+  }
   const over = Math.max(0, replies - REPLIES_PER_SESSION) * MINUTES_PER_REPLY;
   const minutes =
     Math.min(SESSION_MINUTES, replies * MINUTES_PER_REPLY) + Math.min(OVERRUN_MINUTES, over);

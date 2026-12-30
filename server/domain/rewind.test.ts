@@ -49,6 +49,14 @@ describe("rewindClock", () => {
     expect(rewindClock([...talk(13), timeUp]).phase).toBe("closing");
   });
 
+  it("takes no time for a last question after time was up", () => {
+    const timeUp = { speaker: "note", kind: "time-up" as const };
+    const kept = { speaker: "note", kind: "kept-talking" as const };
+    const asked = [...talk(13), timeUp, ...talk(2)];
+    expect(rewindClock(asked)).toEqual({ minutes: 50, phase: "closing" });
+    expect(rewindClock([...asked, kept, ...talk(1)])).toEqual({ minutes: 54, phase: "talk" });
+  });
+
   it("stays open when the session was running over", () => {
     const over = { speaker: "note", kind: "running-over" as const };
     expect(rewindClock([...talk(13), over, ...talk(2)])).toEqual({
