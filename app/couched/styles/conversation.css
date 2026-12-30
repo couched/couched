@@ -1,0 +1,669 @@
+/* ---------- The conversation ---------- */
+.panel-chat,
+.beside {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: calc(26px * var(--round));
+  background: var(--panel);
+}
+/* clip, not hidden: only the thread inside ever scrolls */
+.panel-chat {
+  position: relative;
+  align-self: stretch;
+  overflow: clip;
+}
+.ph {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 66px;
+  padding: 12px 16px 12px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.ph-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.ph-who b {
+  display: block;
+  overflow: hidden;
+  font-size: 0.96875rem;
+  line-height: 1.5rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ph-who small {
+  display: block;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+.ph-who small .link {
+  margin-left: 10px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.their-email {
+  padding: 14px 20px 16px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 0.96875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.their-email b {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--mute);
+  font-size: 0.84375rem;
+  font-weight: 550;
+}
+.ph-who .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 0.875rem;
+}
+.ph-right {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+/* ⋯: their other sessions, and deleting */
+.more {
+  position: relative;
+}
+.more > .ghost {
+  width: 38px;
+  padding: 0;
+  font-size: 1.125rem;
+}
+.more > .ghost svg {
+  width: 16px;
+  height: 16px;
+}
+.more .menu {
+  z-index: 5;
+}
+.menu-sessions {
+  max-height: 232px;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgb(var(--tone) / 0.13);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.menu [aria-current] {
+  color: var(--mute);
+}
+.menu .sure {
+  display: grid;
+  gap: 12px;
+  padding: 10px 12px 8px;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+.menu .sure > div {
+  display: flex;
+  gap: 6px;
+}
+.menu .sure .small-btn {
+  justify-content: center;
+  width: auto;
+  height: 34px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--pill);
+  font-size: 0.84375rem;
+}
+.menu .row-error {
+  padding: 6px 12px 8px;
+}
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 26px 26px 22px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--tone) / 0.18) transparent;
+}
+.convo {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* The patient speaks larger than anyone else */
+.pt {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  max-width: 540px;
+}
+.pt p {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  letter-spacing: -0.014em;
+  text-wrap: pretty;
+}
+/* What they do, like a stage direction in a printed play, in the person's own colour */
+.does,
+.cue {
+  color: color-mix(in oklab, var(--p1) 55%, var(--ink));
+  font-family: var(--stage);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+/* In the room, it has a line of its own. */
+.pt :is(.does, .cue) {
+  display: block;
+  width: fit-content;
+  padding-right: 0.15em;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.pt .does:not(:first-of-type) {
+  margin-top: 6px;
+}
+.pt .does:first-of-type {
+  margin-bottom: 3px;
+}
+/* While they speak: a movement is drawn in when its turn comes, and the words still to come aren't seen yet (speaking.ts). */
+.saying .does {
+  mask: linear-gradient(90deg, #000 46%, transparent 56%) 0 0 / 220% 100% no-repeat;
+  animation: seen 0.9s ease-out backwards;
+}
+::highlight(to-come) {
+  color: transparent;
+}
+@keyframes seen {
+  from {
+    mask-position: 100% 0;
+  }
+}
+.you {
+  justify-self: end;
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  max-width: 470px;
+}
+.bubble,
+.msg-me {
+  padding: 11px 16px;
+  border-radius: calc(20px * var(--round)) calc(20px * var(--round)) calc(6px * var(--round))
+    calc(20px * var(--round));
+  background: var(--mine);
+  color: var(--ink);
+  font-size: 0.96875rem;
+  text-wrap: pretty;
+}
+.msg-me {
+  justify-self: end;
+  max-width: min(420px, 88%);
+}
+.room-note {
+  justify-self: center;
+  max-width: 420px;
+  color: var(--mute);
+  font-size: 0.875rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.room-note.bad,
+.row-error,
+.reply-error,
+.field-error {
+  color: var(--danger-ink);
+}
+.typing {
+  display: grid;
+  grid-template-columns: 28px auto;
+  gap: 12px;
+  align-items: center;
+  justify-self: start;
+}
+.typing > span:last-child {
+  display: inline-flex;
+  gap: 5px;
+}
+.typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mute);
+  animation: dot 1.2s ease-in-out infinite;
+}
+.typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+  30% {
+    opacity: 1;
+  }
+}
+
+/* The Coach */
+.m {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 14px;
+}
+.m .body {
+  padding-top: 3px;
+  color: var(--ink-2);
+  font-size: 0.96875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.m .body > * + * {
+  margin-top: 14px;
+}
+.m .body > .visually-hidden + * {
+  margin-top: 0;
+}
+.m .body ul:not(.seen ul),
+.coach-said ul {
+  padding-left: 18px;
+  list-style: disc;
+}
+.did {
+  color: var(--mute);
+}
+.shim {
+  background: linear-gradient(90deg, var(--mute) 30%, var(--ink) 50%, var(--mute) 70%) 0 / 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.8s linear infinite;
+}
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+.sources {
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.sources ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 0;
+  list-style: none;
+}
+.sources b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.sources a,
+.src a {
+  text-underline-offset: 3px;
+  text-decoration-color: rgb(var(--tone) / 0.3);
+}
+.enter {
+  animation: rise 0.3s var(--ease) backwards;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* New patients */
+.roster {
+  display: grid;
+  gap: 8px;
+}
+.pat {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(18px * var(--round));
+  background: none;
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.pat:hover:not(:disabled) {
+  border-color: rgb(var(--tone) / 0.34);
+  background: rgb(var(--tone) / 0.04);
+}
+.pat .who {
+  display: grid;
+}
+.pat .who b {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.pat .who span {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.pat .plus {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgb(var(--tone) / 0.08);
+  color: var(--ink);
+  font-size: 1.25rem;
+}
+
+/* The email they sent */
+.mailcard {
+  width: 100%;
+  max-width: 520px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: calc(18px * var(--round));
+}
+.mailcard > .mail-label {
+  margin-bottom: 14px;
+  color: var(--mute);
+  font-size: 0.84375rem;
+}
+.mailcard header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.mailcard header .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 0.875rem;
+}
+.mailcard header b {
+  display: block;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.mailcard header div span {
+  color: var(--mute);
+  font-size: 0.84375rem;
+}
+.mailcard > p {
+  color: var(--ink);
+  font-size: 0.96875rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.mailcard .changed {
+  text-decoration: underline 2px color-mix(in srgb, var(--p1) 60%, transparent);
+  text-underline-offset: 4px;
+}
+.mail-acts {
+  margin-top: 16px;
+}
+.mail-acts .btn {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 0.90625rem;
+}
+
+/* Someone being written. The light takes every patient's colours in turn, then settles on theirs. */
+@property --done {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+.page.making {
+  animation: people 12s linear infinite;
+}
+@keyframes people {
+  0%,
+  100% {
+    --p1: #6b95ff;
+    --p2: #45d1bb;
+  }
+  20% {
+    --p1: #9f8cff;
+    --p2: #6bb8ff;
+  }
+  40% {
+    --p1: #ff7f8f;
+    --p2: #ffbe6b;
+  }
+  60% {
+    --p1: #ffc45c;
+    --p2: #ff8a5b;
+  }
+  80% {
+    --p1: #5fd68a;
+    --p2: #c7e86b;
+  }
+}
+.page.lit .glow {
+  background:
+    radial-gradient(
+      60rem 40rem at 30% 36%,
+      color-mix(in srgb, var(--p1) 30%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      52rem 38rem at 76% 60%,
+      color-mix(in srgb, var(--p2) 22%, transparent),
+      transparent
+    );
+}
+.page.lit:not(.making) .glow {
+  opacity: 0.6;
+}
+.page.lit .panel-chat,
+.page.lit .home-panel {
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
+}
+.mailcard.making {
+  display: grid;
+  justify-items: center;
+  padding: 44px 20px 34px;
+  background: radial-gradient(
+    22rem 14rem at 50% 34%,
+    color-mix(in srgb, var(--p1) 20%, transparent),
+    transparent
+  );
+  text-align: center;
+}
+.mailcard.making p {
+  margin-top: 30px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.mailcard.making small {
+  margin-top: 3px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 124px;
+  height: 124px;
+  animation: orb-in 0.8s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.orb i {
+  position: relative;
+  overflow: hidden;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--p1);
+  box-shadow:
+    0 0 46px color-mix(in srgb, var(--p1) 55%, transparent),
+    0 0 120px color-mix(in srgb, var(--p2) 38%, transparent);
+  animation: breathe 3.4s ease-in-out infinite;
+}
+.orb i::before,
+.orb i::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.orb i::before {
+  inset: -10%;
+  background:
+    radial-gradient(circle at 72% 74%, var(--p2), transparent 62%),
+    radial-gradient(circle at 20% 70%, color-mix(in srgb, var(--p1) 55%, #fff), transparent 48%);
+  animation: spin 5s linear infinite;
+}
+.orb i::after {
+  inset: 0;
+  background: radial-gradient(circle at 34% 24%, rgba(255, 255, 255, 0.55), transparent 52%);
+}
+/* Fills over about as long as it usually takes; slows down rather than pretending to finish */
+.orb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ink) var(--done), rgb(var(--tone) / 0.12) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  animation: fill 32s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes fill {
+  to {
+    --done: 95%;
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(1.06);
+  }
+}
+@keyframes orb-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+.new .mailcard:not(.making) > p,
+.new .mail-acts {
+  animation: rise 0.6s var(--ease) 0.35s backwards;
+}
+.new .mail-acts {
+  animation-delay: 0.6s;
+}
+
+/* What turns into what: see morph.ts */
+.describe,
+.panel-chat {
+  view-transition-name: chat;
+}
+.home-panel {
+  view-transition-name: patients;
+}
+/* Someone arriving changes only their card, so the frame around it stays put */
+.page.lit :is(.panel-chat, .home-panel) {
+  view-transition-name: none;
+}
+.convo > .new:last-child .mailcard {
+  view-transition-name: newcomer;
+}
+.convo > .new:last-child :is(.orb i, .avatar) {
+  view-transition-name: face;
+}
+::view-transition-group(*) {
+  animation-duration: 0.6s;
+  animation-timing-function: cubic-bezier(0.3, 1.1, 0.3, 1);
+}
+/* The frame grows; what's inside keeps its size, the old leaving before the new arrives */
+::view-transition-group(chat) {
+  overflow: clip;
+  border-radius: calc(26px * var(--round));
+  background: var(--panel);
+}
+::view-transition-old(chat),
+::view-transition-new(chat),
+::view-transition-old(newcomer),
+::view-transition-new(newcomer) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+}
+::view-transition-old(chat),
+::view-transition-old(newcomer) {
+  animation-duration: 0.18s;
+}
+::view-transition-new(chat),
+::view-transition-new(newcomer) {
+  animation-duration: 0.4s;
+  animation-delay: 0.16s;
+}
+::view-transition-old(face),
+::view-transition-new(face) {
+  width: 100%;
+  height: 100%;
+}
+::view-transition-new(patients):only-child {
+  animation: slide-in 0.6s var(--ease) backwards;
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+}
+
+/* Last session, to read before this one */
+.last-time {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.last-time > div {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  padding: 16px 18px;
+  border: 1px solid var(--line);
+  border-radius: calc(18px * var(--round));
+  animation: rise 0.3s var(--ease);
+}
+.last-time b {
+  margin-right: 4px;
+  color: var(--ink);
+  font-weight: 650;
+}

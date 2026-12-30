@@ -1,0 +1,333 @@
+/* ---------- The full profile, to read and to rewrite ---------- */
+.over-card.full-profile {
+  width: min(620px, 100vw - 24px);
+}
+.over-card.full-profile > div {
+  padding-bottom: 0;
+}
+.over-card.full-profile > div::after {
+  display: block;
+  height: 24px;
+  content: "";
+}
+.over-card.full-profile > div:has(.profile-form)::after {
+  display: none;
+}
+.over-card.full-profile h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.profile-acts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+}
+.profile-advice {
+  margin-top: 12px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.profile-advice b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
+.full-profile dl {
+  display: grid;
+  gap: 16px;
+  margin: 18px 0 0;
+}
+.full-profile section dl,
+.full-profile details dl {
+  margin-top: 12px;
+}
+.full-profile dt,
+.part-name {
+  color: var(--mute);
+  font-size: 0.84375rem;
+  font-weight: 550;
+  line-height: 1.5;
+}
+.full-profile dt {
+  margin-bottom: 2px;
+}
+.full-profile dd {
+  margin: 0;
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.full-profile dd::first-letter {
+  text-transform: uppercase;
+}
+.full-profile dd + dd {
+  margin-top: 4px;
+}
+.full-profile details {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.full-profile summary {
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Rewriting it: the same page, with the words on a soft ground */
+.over-card .profile-form {
+  display: block;
+  margin: 0;
+}
+.over-card .profile-form section:first-child {
+  margin-top: 18px;
+  padding-top: 0;
+  border-top: 0;
+}
+.profile-part {
+  display: block;
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+}
+.over-card .profile-form section:first-child > .profile-part:first-child {
+  margin-top: 0;
+}
+.part-name {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 0;
+}
+.part-name small {
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+.over-card .profile-form :is(input, textarea, select) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid transparent;
+  border-radius: calc(11px * var(--round));
+  background-color: rgb(var(--tone) / 0.055);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.5;
+  outline: none;
+  resize: none;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+.over-card .profile-form textarea {
+  field-sizing: content;
+}
+.over-card .profile-form textarea::placeholder {
+  color: var(--mute);
+}
+.over-card .profile-form :is(input, textarea, select):hover {
+  background-color: rgb(var(--tone) / 0.08);
+}
+.over-card .profile-form :is(input, textarea, select):focus {
+  border-color: rgb(var(--tone) / 0.45);
+  background-color: rgb(var(--tone) / 0.03);
+}
+.over-card .profile-form select {
+  padding-right: 38px;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink-2) 50%),
+    linear-gradient(-45deg, transparent 50%, var(--ink-2) 50%);
+  background-position:
+    right 19px center,
+    right 14px center;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.profile-form option {
+  background: var(--panel);
+  color: var(--ink);
+}
+.profile-save {
+  position: sticky;
+  z-index: 1;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 24px -28px 0;
+  padding: 14px 28px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.profile-save .btn {
+  height: 38px;
+  padding: 0 20px;
+  font-size: 0.875rem;
+}
+.over-card .profile-save p {
+  flex: 1 1 100%;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  /* Smaller than this and a phone zooms in when it's tapped */
+  .over-card .profile-form :is(input, textarea, select) {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 460px) {
+  .profile-save {
+    margin-inline: -20px;
+    padding-inline: 20px;
+  }
+}
+
+/* What a change did, the way git shows it: what went in red, what came in green */
+.over-card.what-changed {
+  --went: var(--danger);
+  --came: var(--ok);
+  width: min(760px, 100vw - 24px);
+}
+.over-card.what-changed section > h3 {
+  margin-bottom: 12px;
+}
+.change-title {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  min-width: 0;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.change-title b {
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.counts {
+  display: inline-flex;
+  gap: 8px;
+  margin-left: auto;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.counts .came {
+  color: var(--came);
+}
+.counts .went {
+  color: var(--went);
+}
+.diff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 14px;
+}
+.diff details {
+  margin-top: 4px;
+}
+.diff-part {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: calc(12px * var(--round));
+}
+.diff details .diff-part {
+  margin-top: 12px;
+}
+.diff-part figcaption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: rgb(var(--tone) / 0.045);
+  font-size: 0.875rem;
+}
+.diff-part figcaption b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.diff-part :is(p, del, ins) {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  margin: 0;
+  padding: 6px 14px 6px 0;
+  color: var(--mute);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.diff-part i {
+  font-style: normal;
+  font-weight: 600;
+  text-align: center;
+}
+.diff-part del {
+  background: color-mix(in srgb, var(--went) 11%, transparent);
+  color: var(--ink-2);
+}
+.diff-part ins {
+  background: color-mix(in srgb, var(--came) 11%, transparent);
+  color: var(--ink);
+}
+.diff-part del i {
+  color: var(--went);
+}
+.diff-part ins i {
+  color: var(--came);
+}
+.diff-part mark {
+  padding: 1px 2px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--mark) 30%, transparent);
+  color: var(--ink);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.diff-part del mark {
+  --mark: var(--went);
+}
+.diff-part ins mark {
+  --mark: var(--came);
+}
+
+/* The ones before it, a line each until opened */
+.what-changed .earlier-change {
+  margin: 0;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+.what-changed .earlier-change > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.what-changed .earlier-change > summary::before {
+  color: var(--mute);
+  content: "▸";
+}
+.what-changed .earlier-change[open] > summary::before {
+  content: "▾";
+}

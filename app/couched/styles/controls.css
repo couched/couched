@@ -1,0 +1,123 @@
+/* ---------- Controls ---------- */
+.btn,
+.ghost,
+.small-btn,
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: none;
+  border: 1px solid var(--line-2);
+  border-radius: var(--pill);
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    color 0.2s;
+}
+.btn {
+  height: 46px;
+  padding: 0 22px;
+  border-color: transparent;
+  background: var(--key);
+  color: var(--on-key);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.btn:hover {
+  background: var(--key-2);
+}
+.ghost {
+  height: 38px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+}
+.small-btn {
+  height: 32px;
+  padding: 0 13px;
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
+.small-btn svg {
+  width: 13px;
+  height: 13px;
+}
+.chip {
+  height: 34px;
+  padding: 0 14px;
+  font-size: 0.84375rem;
+}
+.chip.clue {
+  border-color: var(--line);
+  color: var(--ink-2);
+  font-weight: 550;
+}
+.ghost:hover,
+.small-btn:hover,
+.chip:hover {
+  border-color: rgb(var(--tone) / 0.34);
+  background: rgb(var(--tone) / 0.05);
+  color: var(--ink);
+}
+.small-btn.main {
+  border-color: transparent;
+  background: var(--key);
+  color: var(--on-key);
+}
+.small-btn.main:hover {
+  background: var(--key-2);
+  color: var(--on-key);
+}
+.small-btn.danger,
+.ghost.danger {
+  border-color: color-mix(in srgb, var(--danger) 55%, transparent);
+  color: var(--danger-ink);
+}
+.btn:disabled,
+.ghost:disabled,
+.small-btn:disabled,
+.chip:disabled,
+.pat:disabled {
+  opacity: 0.45;
+}
+.link {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline 1px rgb(var(--tone) / 0.35);
+  text-underline-offset: 4px;
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--pill);
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.90625rem;
+  font-weight: 600;
+}
+.back-home:hover {
+  color: var(--ink);
+}
+.back-home {
+  border: 1px solid var(--line-2);
+  height: 36px;
+  padding: 0 14px 0 11px;
+}
+.back-home svg {
+  width: 16px;
+  height: 16px;
+}

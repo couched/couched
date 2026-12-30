@@ -1,0 +1,568 @@
+/* ---------- Your replies ---------- */
+.reply {
+  scroll-margin: 20px 0 30px;
+}
+.convo .reply.evaluated {
+  justify-self: stretch;
+  max-width: none;
+}
+.reply.evaluated .bubble {
+  max-width: 470px;
+}
+.reply-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cbt);
+}
+.dots i:nth-child(2) {
+  background: var(--ifs);
+}
+.dots i:nth-child(3) {
+  background: var(--psy);
+}
+.reply-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink-2);
+  font-size: 0.84375rem;
+}
+.reply-confirm span {
+  margin-right: 4px;
+}
+.reply-error {
+  font-size: 0.84375rem;
+}
+
+.l-safe {
+  --a: var(--ink);
+}
+.l-cbt {
+  --a: var(--cbt);
+}
+.l-dbt {
+  --a: var(--dbt);
+}
+.l-ifs {
+  --a: var(--ifs);
+}
+.l-psy {
+  --a: var(--psy);
+}
+.l-pc {
+  --a: var(--pc);
+}
+.l-mi {
+  --a: var(--mi);
+}
+.l-act {
+  --a: var(--act);
+}
+.l-other,
+.l-general {
+  --a: var(--other);
+}
+.seen {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: calc(20px * var(--round));
+  animation: rise 0.35s var(--ease);
+}
+.seen-issue {
+  margin: 6px 8px 12px;
+  color: var(--ink-2);
+  font-size: 0.90625rem;
+  line-height: 1.5;
+}
+.seen-issue b {
+  color: var(--danger-ink);
+  font-weight: 650;
+}
+.seen-own {
+  margin: 10px 0 0;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.judged-band b,
+.is-band {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 650;
+}
+:is(.judged-band, .eval-head) b::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px currentColor;
+}
+:is(.judged-band, .eval-head) .is-helpful::before {
+  background: currentColor;
+}
+:is(.judged-band, .eval-head) .is-mixed::before {
+  background: linear-gradient(90deg, currentColor 50%, transparent 50%);
+}
+/* What you think first, then what was made of it */
+.own {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+  color: var(--ink-2);
+  font-size: 0.90625rem;
+}
+.own > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.own .link {
+  margin-left: 6px;
+  font-size: 0.84375rem;
+}
+.landed {
+  justify-self: stretch;
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: calc(18px * var(--round));
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.landed b {
+  color: var(--ink);
+  font-weight: 650;
+}
+.landed blockquote {
+  margin-top: 6px;
+  padding-left: 12px;
+  border-left: 2px solid var(--p1);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.examples summary {
+  width: fit-content;
+  margin-top: 12px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.examples ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+.examples li {
+  padding: 10px 14px;
+  border-radius: calc(13px * var(--round));
+  background: rgb(var(--tone) / 0.05);
+  color: var(--ink);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.judged {
+  padding: 16px 18px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.judged .seen-issue {
+  margin: 0 0 10px;
+}
+.judged-band {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 4px;
+}
+.judged-band span {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+
+/* Evaluating a reply: one card, one question at a time */
+.eval {
+  width: 100%;
+  border: 1px solid var(--line-2);
+  border-radius: calc(20px * var(--round));
+  background: var(--raised);
+  text-align: left;
+}
+.eval header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 0 18px;
+}
+.eval h3 {
+  color: var(--mute);
+  font-size: 0.84375rem;
+  font-weight: 600;
+}
+.eval-close {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0 0 2px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  font-size: 1.3125rem;
+  line-height: 1;
+}
+.eval-close:hover {
+  background: rgb(var(--tone) / 0.08);
+  color: var(--ink);
+}
+.eval-body {
+  display: grid;
+  gap: 14px;
+  padding: 2px 18px 18px;
+}
+.eval h4 {
+  color: var(--ink);
+  font-size: 1.03125rem;
+  font-weight: 650;
+}
+.eval-step {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  animation: rise 0.25s var(--ease);
+}
+.eval-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+.link.quiet {
+  color: var(--mute);
+  font-size: 0.84375rem;
+  font-weight: 550;
+}
+.link.quiet:hover {
+  color: var(--ink);
+}
+.eval-wait {
+  padding: 4px 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+}
+.eval-result {
+  display: grid;
+  gap: 14px;
+}
+.eval-view {
+  animation: rise 0.25s var(--ease);
+}
+.eval-view > p {
+  color: var(--ink-2);
+  font-size: 0.96875rem;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.eval-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.eval-head span {
+  color: var(--a);
+  font-size: 1.03125rem;
+  font-weight: 650;
+}
+.eval-head b {
+  font-size: 1.03125rem;
+}
+.eval-head small {
+  color: var(--mute);
+  font-size: 0.84375rem;
+}
+.eval-why {
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.eval-view > .eval-why {
+  margin: 8px 0;
+}
+/* The points of view, one under the other */
+.eval-view + .eval-view {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.eval-score {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.eval-score i {
+  width: 64px;
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgb(var(--tone) / 0.12);
+}
+.eval-score i::before {
+  content: "";
+  display: block;
+  width: calc(var(--score) * 10%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--a);
+}
+.eval-head .eval-score b::before {
+  content: none;
+}
+.eval-head .link {
+  margin-left: auto;
+}
+.alternative {
+  margin-top: 8px;
+}
+.alternative b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.eval-aim {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 0.90625rem;
+}
+.eval-aim small {
+  margin-left: 4px;
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+.eval-aim input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(12px * var(--round));
+  background: var(--well);
+  color: var(--ink);
+  outline: none;
+  font-size: 1rem;
+}
+.eval-aim input:focus {
+  border-color: rgb(var(--tone) / 0.45);
+}
+.eval-objection {
+  justify-items: start;
+  margin: 10px 0 14px;
+}
+.eval-tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.eval-tries {
+  gap: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.eval-tries button {
+  margin-bottom: -1px;
+  padding: 6px 0 9px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.eval-tries button[aria-pressed="true"] {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.eval-words {
+  color: var(--ink);
+  font-size: 0.96875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.approach-chips button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid color-mix(in srgb, var(--a) 30%, transparent);
+  border-radius: calc(18px * var(--round));
+  background: color-mix(in srgb, var(--a) 9%, transparent);
+  color: var(--ink);
+  font-size: 0.84375rem;
+  font-weight: 600;
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.approach-chips button:hover:not(:disabled) {
+  border-color: var(--a);
+}
+.approach-chips i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--a);
+}
+.approach-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.approach-chips button:disabled {
+  opacity: 0.45;
+}
+.approach-chips .l-other {
+  border-style: dashed;
+  background: none;
+  color: var(--ink-2);
+}
+.other-approach {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  width: 100%;
+}
+.other-approach input {
+  flex: 1 1 160px;
+  min-width: 0;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(12px * var(--round));
+  background: var(--well);
+  outline: none;
+  font-size: 0.9375rem;
+}
+.other-approach input:focus,
+.eval-again textarea:focus {
+  border-color: rgb(var(--tone) / 0.45);
+}
+.other-approach .small-btn {
+  height: 38px;
+}
+.eval-acts,
+.eval-again > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.eval-acts span {
+  flex-basis: 100%;
+  color: var(--ink);
+  font-size: 0.90625rem;
+}
+.eval-more {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.eval-again {
+  display: grid;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.eval-again label {
+  color: var(--ink);
+  font-size: 0.90625rem;
+}
+.eval-again textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1px dashed var(--line-2);
+  border-radius: calc(12px * var(--round));
+  background: var(--well);
+  outline: none;
+  resize: none;
+  font-size: 1rem;
+  line-height: 1.45;
+  field-sizing: content;
+}
+.eval-line span {
+  color: var(--a);
+}
+.eval-line b {
+  color: var(--ink-2);
+  font-weight: 550;
+}
+.eval-line i {
+  margin-left: -1px;
+  color: var(--mute);
+  font-size: 1rem;
+  font-style: normal;
+  line-height: 1;
+}
+.eval-line span + span::before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 3px;
+  margin: 0 7px 3px 0;
+  border-radius: 50%;
+  background: var(--mute);
+}
+.sheet-shade {
+  position: fixed;
+  z-index: 71;
+  inset: 0;
+  border: 0;
+  background: rgba(5, 6, 8, 0.7);
+}
+.eval.sheet {
+  position: fixed;
+  z-index: 72;
+  inset: auto 8px 8px;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  max-height: calc(100svh - 80px);
+  border-radius: calc(26px * var(--round));
+  animation: rise 0.25s var(--ease);
+}
+.eval.sheet .eval-body {
+  overflow-y: auto;
+  gap: 18px;
+  padding: 6px 20px 22px;
+}
+.eval.sheet .bubble {
+  justify-self: end;
+  font-size: 0.9375rem;
+}
+.eval.sheet .eval-close {
+  width: 42px;
+  height: 42px;
+  background: rgb(var(--tone) / 0.08);
+}

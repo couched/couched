@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "onboarding": {
+    "firstRun": "off"
+  },
+  "doctor": {
+    "failOnBuild": false,
+    "dbToolScopingDenylist": {
+      "kb_documents": "Shared reference material (rubrics, rating scales, public guidance), the same for every user; holds no user data.",
+      "kb_chunks": "Chunks of kb_documents: shared reference material with no user data.",
+      "site_limits": "The site's daily spending limits: one row, set by the admin; holds no user data.",
+      "contact_messages": "Messages people send to whoever runs the site. Written without an account, read only by the admin.",
+      "tries": "How often one address or account has tried to log in, sign up or write to us. Hashes only; counted before anyone is signed in.",
+      "gone": "What stays of someone who deleted their account: a one-way name for their email, and whether they were paused. No email."
+    }
+  }
+}

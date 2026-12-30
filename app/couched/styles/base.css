@@ -1,0 +1,154 @@
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  background: var(--bg);
+  color-scheme: var(--scheme) !important;
+  font-size: calc(100% * var(--size));
+  /* An iPhone held sideways would make some of the text larger than the rest */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 0.9375rem/1.55 var(--font);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+figure,
+blockquote {
+  margin: 0;
+}
+h2,
+h3,
+h4 {
+  color: var(--ink);
+  font-weight: 650;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+button {
+  cursor: pointer;
+}
+/* Two quick taps are two taps, not a zoom */
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+button:disabled {
+  cursor: default;
+}
+a {
+  color: inherit;
+}
+input,
+textarea {
+  caret-color: var(--ink);
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+::selection {
+  background: rgb(var(--tone) / 0.22);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* The patient's light: faint, still, and behind everything */
+.glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      52rem 24rem at 24% -6rem,
+      color-mix(in srgb, var(--p1) 12%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      46rem 22rem at 78% -7rem,
+      color-mix(in srgb, var(--p2) 10%, transparent),
+      transparent
+    );
+}
+.quiet .glow {
+  opacity: 0.4;
+}
+/* Dots once you're in, unless they chose another backdrop */
+:root:not([data-backdrop="glow"], [data-backdrop="aurora"], [data-backdrop="plain"])
+  :is(.page.authed, .admin)
+  .glow {
+  opacity: 1;
+  background: radial-gradient(rgb(var(--tone) / 0.13) 1px, transparent 1.5px) 0 0 / 22px 22px;
+}
+/* No glow before it's known whether you are */
+.glow {
+  transition: opacity 0.4s;
+}
+.page:has(.stage.pending) .glow {
+  opacity: 0;
+}
+/* Another backdrop */
+[data-backdrop="plain"] .glow {
+  display: none;
+}
+[data-backdrop="aurora"] .glow {
+  inset: -20%;
+  opacity: 1;
+  filter: blur(50px);
+  background:
+    radial-gradient(
+      38% 34% at 24% 26%,
+      color-mix(in srgb, var(--c1) 55%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      34% 36% at 80% 30%,
+      color-mix(in srgb, var(--p1) 42%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      40% 32% at 66% 84%,
+      color-mix(in srgb, var(--c4) 34%, transparent),
+      transparent
+    ),
+    radial-gradient(30% 30% at 16% 82%, color-mix(in srgb, var(--p2) 34%, transparent), transparent);
+  animation: drift 36s ease-in-out infinite alternate;
+}
+[data-backdrop="aurora"] :is(.panel-chat, .beside) {
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+}
+@keyframes drift {
+  to {
+    transform: translate3d(5%, 4%, 0) rotate(5deg) scale(1.06);
+  }
+}

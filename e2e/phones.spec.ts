@@ -1,0 +1,96 @@
+/** Small screens, a phone held sideways, and one with its keyboard open. */
+import { expect, type Page, test } from "@playwright/test";
+
+test.skip(({ isMobile }) => !isMobile, "These are about phones.");
+
+async function inSession(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Sign up" }).click();
+  await page.getByLabel("Email").fill(`e2e-${crypto.randomUUID()}@example.com`);
+  await page.getByLabel("Password").fill("a long enough password");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: /Random patient/ }).click();
+  await page.getByRole("button", { name: "Start session" }).click();
+  await expect(page).toHaveURL(/\/session\//);
+  for (const [n, words] of ["Hi. What brings you here?", "How long has it been?"].entries()) {
+    await page.locator("#say").fill(words);
+    await page.locator("#say").press("Enter");
+    await expect(page.locator(".pt")).toHaveCount(n + 1);
+  }
+}
+/** What sticks out at the side, or can only be reached by scrolling sideways. */
+const outside = (page: Page) =>
+  page.evaluate(() => {
+    const wide = document.documentElement.clientWidth;
+    return [...document.querySelectorAll("button, a, input, textarea, h1, h2, p")]
+      .filter((el) => el.checkVisibility() && !el.closest(".sug, .look, .beside:not(.open)"))
+      .filter((el) => {
+        const { left, right, width } = el.getBoundingClientRect();
+        return width > 1 && (right > wide + 1 || left < -1);
+      })
+      .map((el) => el.textContent);
+  });
+
+test("nothing sticks out, down to the narrowest", async ({ page }) => {
+  const narrowest = { width: 280, height: 653 };
+  await page.setViewportSize(narrowest);
+  await page.goto("/");
+  expect(await outside(page)).toEqual([]);
+  await inSession(page);
+  for (const width of [280, 320, 360, 393, 430]) {
+    await page.setViewportSize({ ...narrowest, width });
+    expect(await outside(page)).toEqual([]);
+  }
+});
+
+test("with the keyboard open, what they said last is still there to answer", async ({ page }) => {
+  await inSession(page);
+  const { width, height } = page.viewportSize()!;
+  await page.locator("#say").tap();
+  await page.setViewportSize({ width, height: Math.round(height * 0.5) });
+  await expect(page.locator(".pt").last()).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#say")).toBeInViewport({ ratio: 1 });
+  await expect(page.locator(".bar")).toBeHidden();
+  await page.setViewportSize({ width, height });
+  await expect(page.locator(".bar")).toBeVisible();
+});
+
+test("a keyboard laid over the page, as on an iPhone, doesn't cover the box", async ({ page }) => {
+  await inSession(page);
+  await page.locator("#say").tap();
+  const left = await page.evaluate(() => {
+    const seen = window.visualViewport!;
+    const height = Math.round(window.innerHeight * 0.55);
+    Object.defineProperty(seen, "height", { configurable: true, value: height });
+    seen.dispatchEvent(new Event("resize"));
+    return height;
+  });
+  const bottom = () =>
+    page.locator("#say").evaluate((el) => Math.round(el.getBoundingClientRect().bottom));
+  await expect.poll(bottom).toBeLessThanOrEqual(left);
+  await expect(page.locator(".pt").last()).toBeInViewport({ ratio: 1 });
+});
+
+test("held sideways, there is room to read, and every menu can be reached", async ({ page }) => {
+  await inSession(page);
+  await page.setViewportSize({ width: 734, height: 343 });
+  const tall = () => page.locator(".panel-chat .scroll").evaluate((el) => el.clientHeight);
+  await expect.poll(tall).toBeGreaterThan(120);
+  // Still in the box, with no keyboard: the way home stays.
+  await expect(page.getByRole("button", { name: "Home" })).toBeVisible();
+  await page.getByRole("button", { name: /^Account/ }).tap();
+  await page.getByRole("button", { name: "Log out" }).tap();
+  await expect(page.getByRole("button", { name: "Sign up" })).toBeVisible();
+});
+
+test("no box makes an iPhone zoom in", async ({ page }) => {
+  await inSession(page);
+  await page.getByRole("button", { name: "Full profile" }).tap();
+  await page.getByRole("button", { name: /^Edit/ }).first().tap();
+  const small = await page
+    .locator("input:not([type=range]), textarea, select")
+    .evaluateAll((boxes) =>
+      boxes.filter((el) => parseFloat(getComputedStyle(el).fontSize) < 16).map((el) => el.id),
+    );
+  expect(small).toEqual([]);
+});

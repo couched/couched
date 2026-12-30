@@ -1,0 +1,102 @@
+/* ---------- Feedback on the whole session ---------- */
+.feedback-at {
+  display: grid;
+  scroll-margin-top: 20px;
+}
+.fb {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: calc(20px * var(--round));
+}
+.fb h4 {
+  margin-bottom: 6px;
+  font-size: 0.96875rem;
+}
+.fb p {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.fb p + p {
+  margin-top: 6px;
+}
+.fb > .small-btn {
+  justify-self: start;
+}
+.rv-risk h4::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--mute);
+}
+.rv-risk.good h4::before {
+  background: var(--ok);
+}
+.rv-risk.warn h4::before {
+  background: var(--warn);
+}
+.rv-risk.bad h4::before {
+  background: var(--danger);
+}
+.rv-risk.bad h4 {
+  color: var(--danger-ink);
+}
+.rv-urgent {
+  padding: 14px 16px;
+  border-radius: calc(14px * var(--round));
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+}
+.rv-urgent h4 {
+  color: var(--danger-ink);
+}
+.fb .rv-urgent p {
+  color: var(--ink);
+}
+.fb section > .small-btn {
+  margin-top: 10px;
+}
+.rv-moment + .rv-moment {
+  margin-top: 18px;
+}
+.fb blockquote {
+  margin-bottom: 6px;
+  color: var(--ink);
+  font-size: 0.9375rem;
+}
+.fb .try {
+  margin-top: 10px;
+  padding: 11px 14px;
+  border-radius: calc(13px * var(--round));
+  background: rgb(var(--tone) / 0.05);
+  color: var(--ink);
+}
+.try span {
+  margin-right: 6px;
+  color: var(--mute);
+  font-weight: 600;
+}
+.real {
+  margin-top: 10px;
+  font-size: 0.875rem;
+}
+.real summary {
+  width: fit-content;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.real p {
+  margin-top: 6px;
+}
+.real p span,
+.real .src {
+  color: var(--mute);
+  font-size: 0.84375rem;
+}

@@ -1,0 +1,136 @@
+/* Pages anyone can read: one quiet column, like a page in a book. */
+.page.reading .stage {
+  display: block;
+  width: min(680px, 100% - 40px);
+  padding: 112px 0 48px;
+}
+.page.reading .enter-in {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.public {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+.public h1 {
+  font-size: clamp(32px, 5vw, 46px);
+  font-weight: 650;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.public h2 {
+  margin-top: 48px;
+  font-size: 1.3125rem;
+  letter-spacing: -0.02em;
+}
+.public h2 + * {
+  margin-top: 12px;
+}
+.public p,
+.public li {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+.public p + p:not(.lead) {
+  margin-top: 12px;
+}
+.public .lead {
+  margin-top: 20px;
+  color: var(--ink);
+  font-size: 1.1875rem;
+}
+.public .up {
+  margin-bottom: 14px;
+  font-size: 0.9375rem;
+}
+.public a:not(.btn) {
+  color: var(--ink);
+  text-decoration: underline 1px rgb(var(--tone) / 0.35);
+  text-underline-offset: 4px;
+}
+.public a:not(.btn):hover {
+  text-decoration-color: currentColor;
+}
+.public ul:not(.skill-list) {
+  padding-left: 1.15em;
+  list-style: disc;
+}
+.public li + li {
+  margin-top: 8px;
+}
+.public ul + p {
+  margin-top: 16px;
+}
+.public .btn {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 40px;
+  text-decoration: none;
+}
+.moment-is {
+  font-style: italic;
+  font-family: var(--stage);
+}
+.said {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: 1.1875rem;
+  line-height: 1.5;
+}
+.lines > div {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: calc(18px * var(--round));
+  background: var(--panel);
+}
+.lines > div + div {
+  margin-top: 10px;
+}
+.lines blockquote {
+  color: var(--ink);
+  font-weight: 550;
+}
+.lines p {
+  margin-top: 8px;
+  font-size: 1rem;
+}
+.skill-list a {
+  display: block;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  text-decoration: none !important;
+}
+.skill-list li + li {
+  margin-top: 0;
+}
+.skill-list b {
+  font-weight: 600;
+}
+.skill-list a:hover b {
+  text-decoration: underline 1px;
+  text-underline-offset: 4px;
+}
+.skill-list span {
+  display: block;
+  color: var(--mute);
+  font-size: 0.9375rem;
+}
+.public-foot {
+  margin-top: 72px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.public-foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 10px;
+}
+.public-foot a {
+  padding: 6px 0;
+  color: var(--ink-2);
+}

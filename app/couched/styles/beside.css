@@ -1,0 +1,667 @@
+/* ---------- Beside the conversation ---------- */
+.beside header {
+  position: relative;
+  padding: 20px 22px 12px;
+}
+.beside h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.96875rem;
+}
+.beside header p {
+  margin-top: 6px;
+  color: var(--mute);
+  font-size: 0.84375rem;
+  line-height: 1.45;
+}
+.beside-open,
+.beside-close,
+.beside-shade {
+  display: none !important;
+}
+
+/* At home: three shelves, one under the other, scrolling together; or one of them alone, to look through */
+.home-panel {
+  align-self: start;
+  max-height: 100%;
+}
+.shelves {
+  overflow-y: auto;
+  padding: 8px 10px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--tone) / 0.18) transparent;
+}
+.shelf + .shelf {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.shelf header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 6px 2px 4px 12px;
+}
+.shelf h2 {
+  flex: 1;
+  font-size: 0.9375rem;
+}
+.see-all {
+  padding: 9px 12px;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 0.84375rem;
+  font-weight: 600;
+}
+.see-all:hover {
+  color: var(--ink);
+}
+.home-panel.all {
+  align-self: stretch;
+}
+.all .shelves {
+  padding-top: 0;
+}
+.all .shelf header {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 14px 2px 10px 4px;
+  background: var(--panel);
+}
+.shelf-back {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+}
+.shelf-back:hover {
+  background: rgb(var(--tone) / 0.08);
+  color: var(--ink);
+}
+.shelf-back svg {
+  width: 18px;
+  height: 18px;
+}
+.shelf-search {
+  flex: 1 0 calc(100% - 10px);
+  min-width: 0;
+  height: 42px;
+  margin: 8px 6px 0 4px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--pill);
+  outline: none;
+  background: var(--bg);
+  font-size: 0.90625rem;
+}
+.shelf-search::placeholder {
+  color: var(--mute);
+}
+.shelf-search:focus {
+  border-color: rgb(var(--tone) / 0.4);
+}
+.shelf-search::-webkit-search-cancel-button {
+  filter: invert(1) grayscale(1);
+  opacity: 0.6;
+}
+.add {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+.add:hover {
+  background: rgb(var(--tone) / 0.08);
+  color: var(--ink);
+}
+.pat-row,
+.kept {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px;
+  align-items: center;
+  border-radius: calc(14px * var(--round));
+  transition: background 0.2s;
+}
+.pat-row:hover,
+.kept:hover,
+.kept.now {
+  background: rgb(var(--tone) / 0.05);
+}
+.pat-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 8px 4px 8px 12px;
+  border: 0;
+  border-radius: calc(14px * var(--round));
+  background: none;
+  text-align: left;
+}
+.pat-name .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 0.90625rem;
+}
+.pat-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pat-name .who-is {
+  flex: 1;
+}
+.pat-name small {
+  flex: none;
+  padding-right: 8px;
+  color: var(--mute);
+  font-size: 0.8125rem;
+}
+.kept .row-error,
+.kept .row-acts {
+  grid-column: 1 / -1;
+  padding: 2px 12px 12px;
+}
+.kept {
+  grid-template-columns: minmax(0, 1fr) auto 36px;
+}
+.kept-name {
+  overflow: hidden;
+  height: 2.5rem;
+  padding: 0 8px 0 12px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.90625rem;
+  line-height: 1.25rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.kept-name:has(small) {
+  height: 3.375rem;
+}
+.kept-name small {
+  display: block;
+  overflow: hidden;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  text-overflow: ellipsis;
+}
+.kept:hover .kept-name,
+.kept.now .kept-name {
+  color: var(--ink);
+}
+.kept time {
+  color: var(--mute);
+  font-size: 0.78125rem;
+  white-space: nowrap;
+}
+/* With a mouse, the bin takes the day's place when you point at the row */
+@media (hover: hover) {
+  .kept {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .kept time,
+  .kept .bin {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  /* Even unseen, it lies over the bin: the pointer goes through it. */
+  .kept time {
+    padding-right: 10px;
+    pointer-events: none;
+  }
+  .kept .bin {
+    opacity: 0;
+  }
+  .kept:hover .bin,
+  .bin:focus-visible {
+    opacity: 1;
+  }
+  .kept:hover time,
+  .kept:has(.bin:focus-visible) time {
+    opacity: 0;
+  }
+}
+.none-yet {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 2px 12px 10px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.who-is {
+  display: grid;
+  min-width: 0;
+}
+.who-is > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.who-is b {
+  font-size: 0.96875rem;
+  font-weight: 650;
+}
+.who-is span {
+  color: var(--mute);
+  font-size: 0.84375rem;
+}
+.bin {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--mute);
+}
+.bin:hover {
+  background: rgb(var(--tone) / 0.08);
+  color: var(--ink);
+}
+.bin svg {
+  width: 17px;
+  height: 17px;
+}
+.row-acts {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.row-acts p {
+  flex-basis: 100%;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.shelf-sure {
+  flex: 0 0 100%;
+  padding: 6px 10px 10px 0;
+}
+.all .shelf-sure {
+  padding-left: 8px;
+}
+.row-error {
+  grid-column: 1 / -1;
+  font-size: 0.84375rem;
+}
+
+/* Choosing a skill */
+.picker {
+  display: grid;
+  gap: 16px;
+}
+.picker-lead {
+  color: var(--ink-2);
+  font-size: 0.96875rem;
+  text-wrap: pretty;
+}
+.picker ul {
+  display: grid;
+  gap: 2px;
+}
+.picker li {
+  border-radius: calc(16px * var(--round));
+  transition: background 0.2s;
+}
+.picker li > button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  width: 100%;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: calc(16px * var(--round));
+  background: none;
+  text-align: left;
+}
+.picker li > button:hover {
+  background: rgb(var(--tone) / 0.05);
+}
+.picker li b {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.picker li span {
+  color: var(--mute);
+  font-size: 0.84375rem;
+}
+.picker li.open {
+  background: rgb(var(--tone) / 0.06);
+}
+.picker li.open > button:hover {
+  background: none;
+}
+.picker li > form:not(.own-skill) {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+  padding: 0 16px 18px;
+}
+.picker li > form > p {
+  color: var(--ink-2);
+  font-size: 0.96875rem;
+}
+.picker li > .own-skill {
+  padding: 4px 16px 18px;
+}
+.own-skill {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+}
+.own-skill textarea,
+.with-who input {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(14px * var(--round));
+  background: color-mix(in srgb, var(--well) 60%, transparent);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  outline: none;
+  resize: none;
+  field-sizing: content;
+}
+.own-skill textarea:focus,
+.with-who input:focus {
+  border-color: rgb(var(--tone) / 0.4);
+}
+.own-skill small,
+.with-who small {
+  color: var(--mute);
+  font-size: 0.84375rem;
+}
+.with-who {
+  width: 100%;
+  max-width: 560px;
+}
+.with-who > label {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.with-yours {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.with-them {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid rgb(var(--tone) / 0.34);
+  border-radius: calc(14px * var(--round));
+  background: rgb(var(--tone) / 0.05);
+  color: var(--ink-2);
+  font-size: 1rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.with-them b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.with-them i {
+  margin-left: auto;
+  font-style: normal;
+}
+.own-acts {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.own-refused {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 0.96875rem;
+}
+.room-note .small-btn {
+  margin-top: 12px;
+}
+
+.coach-notes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 10px 22px 24px;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--tone) / 0.18) transparent;
+}
+.coach-note {
+  display: grid;
+  flex: none; /* Squeezed, a long answer would run over the space below it. */
+  gap: 12px;
+}
+/* What you can ask: a first view of it, then the same in a tray above the box */
+.asks {
+  display: grid;
+  gap: 26px;
+  padding: 8px 0 6px;
+}
+.asks h3 {
+  margin-bottom: 4px;
+  color: var(--ink);
+  font-size: 1.0625rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.asks section > p {
+  margin-bottom: 12px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+.ask-list {
+  display: grid;
+  margin: 0 -10px;
+}
+.ask-list li + li {
+  border-top: 1px solid var(--line);
+}
+.ask-list button {
+  width: 100%;
+  padding: 10px;
+  border: 0;
+  border-radius: calc(11px * var(--round));
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  text-align: left;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.ask-list button:hover:not(:disabled) {
+  background: rgb(var(--tone) / 0.06);
+  color: var(--ink);
+}
+.ask-list button:disabled {
+  opacity: 0.45;
+}
+.changes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.asks section > .change-any {
+  margin: 12px 0 0;
+}
+.tray {
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(18px * var(--round));
+  background: var(--raised);
+  animation: rise 0.2s var(--ease);
+}
+.tray h3 {
+  font-size: 0.9375rem;
+}
+.tray .ask-list {
+  margin: -6px -8px;
+}
+.tray-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 2px 12px;
+}
+.tray-tabs [aria-expanded="true"] {
+  border-color: rgb(var(--tone) / 0.4);
+  color: var(--ink);
+}
+.coach-old {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mute);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: left;
+}
+.coach-old::before {
+  content: "+";
+  display: inline-block;
+  width: 15px;
+}
+.coach-old[aria-expanded="true"]::before {
+  content: "–";
+}
+.coach-old:hover {
+  color: var(--ink);
+}
+.coach-last {
+  display: none;
+  margin: 0 22px 6px;
+  padding: 10px 14px;
+  border-radius: calc(13px * var(--round));
+  background: rgb(var(--tone) / 0.05);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.coach-last b {
+  margin-right: 4px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.from summary {
+  width: fit-content;
+  color: var(--mute);
+  font-size: 0.84375rem;
+  cursor: pointer;
+}
+.from .sources {
+  margin-top: 6px;
+}
+.coach-note[data-latest] {
+  min-height: min(100%, 320px);
+  align-content: start;
+}
+.coach-note .msg-me {
+  font-size: 0.90625rem;
+}
+.coach-said {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.58;
+  text-wrap: pretty;
+}
+.coach-said > * + * {
+  margin-top: 9px;
+}
+/* What you could say: a card from each point of view, and all of it can be tapped */
+.coach-said .could-say {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.could-say li {
+  position: relative;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: calc(14px * var(--round));
+  transition:
+    border-color 0.2s,
+    background 0.2s;
+}
+.could-say li:has(button):hover {
+  border-color: rgb(var(--tone) / 0.3);
+  background: rgb(var(--tone) / 0.04);
+}
+.could-head button::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+.could-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.could-head span {
+  color: var(--a);
+  font-weight: 650;
+}
+.could-words {
+  margin-top: 3px;
+  color: var(--ink);
+}
+.could-why {
+  margin-top: 5px;
+  color: var(--mute);
+  font-size: 0.875rem;
+}
+/* What you can ask, apart from what has been said. */
+.coach-dock {
+  padding: 14px 12px 12px;
+  border-top: 1px solid var(--line);
+}
+.coach-panel .under {
+  margin-top: 8px;
+}
