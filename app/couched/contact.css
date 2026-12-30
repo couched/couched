@@ -1,0 +1,338 @@
+/* Writing to Couched. One bright sheet of paper in the dark, whichever look is on. */
+.contact {
+  --paper: #f7f8fa;
+  --paper-back: #e3e6eb;
+  --pen: #15171c;
+  --pencil: #626975;
+  --rule: 34px;
+  width: min(560px, 100vw - 24px);
+  max-width: none;
+  max-height: 100svh;
+  margin: auto;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  overflow: visible;
+}
+.contact.nobody {
+  --p1: #c3c8d1;
+  --p2: #a4abb7;
+}
+.contact::backdrop {
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+}
+/* The writer's light, behind the letter */
+.contact::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(
+      34rem 26rem at 50% 50%,
+      color-mix(in srgb, var(--p1) 30%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      30rem 22rem at 62% 64%,
+      color-mix(in srgb, var(--p2) 24%, transparent),
+      transparent
+    );
+  pointer-events: none;
+}
+.contact.nobody::before {
+  opacity: 0.25;
+}
+
+.letter-paper {
+  position: relative;
+  padding: 34px 38px 28px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--pen);
+  font-size: 1.1875rem;
+  line-height: var(--rule);
+  box-shadow:
+    0 30px 80px color-mix(in srgb, var(--drop) 45%, transparent),
+    0 0 0 1px rgb(0 0 0 / 0.06);
+}
+.contact[open] > form.letter-paper {
+  animation: rise 0.45s var(--ease);
+}
+.letter-paper :focus-visible {
+  outline-color: var(--pen);
+}
+.letter-paper .look-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  color: var(--pencil);
+}
+.letter-paper .look-close:hover {
+  background: rgb(0 0 0 / 0.06);
+  color: var(--pen);
+}
+.letter-paper input,
+.letter-paper textarea {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--pen);
+  caret-color: var(--pen);
+  line-height: var(--rule);
+  outline: none;
+}
+.letter-paper :is(input, textarea)::placeholder {
+  color: var(--pencil);
+  opacity: 1;
+}
+.letter-paper p > input {
+  field-sizing: content;
+  min-width: 4ch;
+  max-width: 100%;
+  height: calc(var(--rule) - 2px);
+  padding: 0 4px;
+  border-bottom: 2px solid rgb(0 0 0 / 0.22);
+  font-weight: 600;
+}
+.letter-paper p > input:focus {
+  border-color: var(--pen);
+}
+.letter-paper input:-webkit-autofill {
+  -webkit-text-fill-color: var(--pen);
+  box-shadow: inset 0 0 0 40px var(--paper);
+}
+/* It grows with the message, a whole line at a time, then scrolls. The scrollbar is in the writer's colours, in the paper's margin. */
+.letter-paper textarea {
+  --ruled: rgb(0 0 0 / 0.13);
+  display: block;
+  width: calc(100% + 26px);
+  height: calc(var(--rule) * 5);
+  min-height: calc(var(--rule) * 5);
+  max-height: round(down, 44svh, var(--rule));
+  margin: var(--rule) 0;
+  padding: 0 18px 0 0;
+  resize: none;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  background: linear-gradient(transparent calc(100% - 1px), var(--ruled) 0) 0 0 / calc(100% - 18px)
+    var(--rule) repeat-y local;
+}
+@supports (field-sizing: content) {
+  .letter-paper textarea {
+    height: auto;
+    field-sizing: content;
+  }
+}
+.letter-paper textarea:focus {
+  --ruled: rgb(0 0 0 / 0.3);
+}
+.letter-paper textarea::-webkit-scrollbar {
+  width: 8px;
+}
+.letter-paper textarea::-webkit-scrollbar-track {
+  border-radius: 8px;
+  background: rgb(0 0 0 / 0.06);
+}
+.letter-paper textarea::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: linear-gradient(var(--p1), var(--p2));
+}
+@supports not selector(::-webkit-scrollbar) {
+  .letter-paper textarea {
+    scrollbar-width: thin;
+    scrollbar-color: var(--p1) rgb(0 0 0 / 0.06);
+  }
+}
+.letter-paper [aria-invalid="true"],
+.letter-paper p > input[aria-invalid="true"] {
+  border-color: #c62f3b;
+}
+.letter-paper footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 30px;
+}
+.letter-paper footer p {
+  flex: 1;
+  color: var(--pencil);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.letter-paper footer p.wrong {
+  color: #a81f2b;
+  font-weight: 600;
+}
+.contact .avatar {
+  width: 46px;
+  height: 46px;
+  font-size: 1.125rem;
+}
+.send-letter {
+  height: 46px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--pill);
+  background: var(--pen);
+  color: var(--paper);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1;
+}
+.send-letter:hover {
+  background: #000;
+}
+.send-letter:disabled {
+  opacity: 0.6;
+}
+.contact-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+/* Folding: the same sheet in three pieces, the lower third first, then the upper one over it, then the seal */
+.folding {
+  position: relative;
+  perspective: 1500px;
+}
+.fold {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+.third {
+  position: absolute;
+  inset: calc(100% / 3) 0 auto;
+  height: calc(100% / 3 + 0.5px);
+  transform-style: preserve-3d;
+}
+.third.low {
+  top: calc(200% / 3);
+  transform-origin: 50% 0;
+  transform: translateZ(1px) rotateX(180deg);
+  animation: fold-low 0.6s cubic-bezier(0.5, 0, 0.2, 1) 0.1s backwards;
+}
+.third.top {
+  top: 0;
+  transform-origin: 50% 100%;
+  transform: translateZ(2px) rotateX(-180deg);
+  animation: fold-top 0.6s cubic-bezier(0.5, 0, 0.2, 1) 0.55s backwards;
+}
+.third > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+.third .face {
+  background: var(--paper);
+}
+.third .face > .letter-paper {
+  position: absolute;
+  inset: 0 0 auto;
+  border-radius: 0;
+  box-shadow: none;
+}
+.third.mid .face > .letter-paper {
+  top: -100%;
+}
+.third.low .face > .letter-paper {
+  top: -200%;
+}
+.third .back {
+  border-radius: 3px;
+  background: linear-gradient(var(--paper-back), var(--paper));
+  transform: rotateX(180deg);
+}
+/* The flap stops short of the edge, so the fold under it shows */
+.third.top .back {
+  top: 14px;
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.07),
+    0 0 14px rgb(0 0 0 / 0.16);
+}
+.fold > .avatar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin: -32px;
+  font-size: 1.5rem;
+  transform: translateZ(4px);
+  box-shadow:
+    0 3px 10px rgb(0 0 0 / 0.28),
+    inset 0 0 0 5px rgb(255 255 255 / 0.22);
+  animation: press 0.4s cubic-bezier(0.3, 1.5, 0.5, 1) 1.15s backwards;
+}
+@keyframes fold-low {
+  from {
+    transform: translateZ(1px) rotateX(0deg);
+  }
+}
+@keyframes fold-top {
+  from {
+    transform: translateZ(2px) rotateX(0deg);
+  }
+}
+@keyframes press {
+  from {
+    opacity: 0;
+    transform: translateZ(4px) scale(2);
+  }
+}
+.sent {
+  position: absolute;
+  top: calc(200% / 3 + 26px);
+  inset-inline: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+  animation: rise 0.5s var(--ease) 1.35s backwards;
+}
+.sent h2 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+.sent p {
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+.sent .ghost {
+  margin-top: 12px;
+}
+
+@media (max-width: 560px) {
+  .contact {
+    --rule: 32px;
+  }
+  .letter-paper {
+    padding: 28px 20px 20px;
+    font-size: 1.0625rem;
+  }
+  .letter-paper textarea {
+    width: calc(100% + 14px);
+    padding-right: 6px;
+    background-size: calc(100% - 6px) var(--rule);
+  }
+  .letter-paper footer {
+    flex-wrap: wrap;
+  }
+  .letter-paper footer p {
+    flex-basis: calc(100% - 60px);
+  }
+  .send-letter {
+    width: 100%;
+  }
+}
+/* A short window: the sheet scrolls while it's being written */
+@media (max-height: 640px) {
+  .contact:has(form) {
+    overflow: auto;
+  }
+}

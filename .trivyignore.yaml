@@ -1,0 +1,8 @@
+# Known holes the image scan passes over, each with why, and a day after which it is asked again.
+vulnerabilities:
+  - id: CVE-2026-146838
+    statement: >-
+      glibc, converting text to CP1255, which only the Yiddish locale uses. The
+      image has no locales and nothing in it asks for one. Debian has no fixed
+      version yet (30 December 2026).
+    expired_at: 2027-02-15

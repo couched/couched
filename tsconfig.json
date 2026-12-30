@@ -1,0 +1,28 @@
+{
+  "extends": "@agent-native/core/tsconfig.base.json",
+  "compilerOptions": {
+    "ignoreDeprecations": "6.0",
+    "target": "ES2024",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "rootDirs": [".", "./.react-router/types"],
+    "paths": {
+      "*": ["./*"],
+      "@/*": ["./app/*"]
+    }
+  },
+  "include": [
+    "actions/**/*",
+    "app/**/*",
+    "server/**/*",
+    "evals/**/*",
+    "scripts/**/*",
+    "test/**/*",
+    "e2e/**/*",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "vite.config.ts",
+    "react-router.config.ts",
+    ".react-router/types/**/*",
+    ".generated/**/*"
+  ]
+}

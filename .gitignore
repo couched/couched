@@ -1,0 +1,25 @@
+node_modules
+.react-router/
+.deploy-tmp/
+.generated/
+.agent-native/
+.output/
+build/
+dist/
+data/
+*.log
+.DS_Store
+.idea/
+
+# Keys, and anything local to one machine
+.env
+.env.*
+!.env.example
+!.env.production.example
+compose.override.yaml
+coverage/
+backups/
+test-results/
+playwright-report/
+.claude/
+.update-*

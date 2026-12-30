@@ -1,0 +1,76 @@
+/* Couched: night.
+   A quiet dark room. Only people bring colour: each patient has two (--p1, --p2), on their
+   avatar and as a faint light above the conversation. The approaches have one each.
+   This is the look you start with. Any other one (look.ts) sets these same names on <html>. */
+
+:root {
+  --p1: #7d8696;
+  --p2: #626b7b;
+  --bg: #0b0c0f;
+  --panel: #121419;
+  --raised: #171a20;
+  --float: #2a2e37;
+  --well: #0c0d11;
+  --mine: #2a2e37;
+  --drop: #000;
+  /* What lines and light layers are made of: white on dark, black on light. */
+  --tone: 255 255 255;
+  --line: rgb(var(--tone) / 0.09);
+  --line-2: rgb(var(--tone) / 0.17);
+  --ink: #f2f3f5;
+  --ink-2: #c5cad2;
+  --mute: #959ba6;
+  /* Main buttons */
+  --key: #f2f3f5;
+  --key-2: #fff;
+  --on-key: #0b0c0f;
+  /* The Coach, and the backdrop */
+  --c1: #5a54d9;
+  --c2: #a19bff;
+  --c3: #f3f1ff;
+  --c4: #9cc0ff;
+  --c5: #4a7be0;
+  --danger: #ff8080;
+  --danger-ink: #ffb0b0;
+  --ok: #6fe6b1;
+  --warn: #ffc45c;
+  --cbt: #8fb0ff;
+  --dbt: #ff9cc0;
+  --ifs: #ffad6b;
+  --psy: #c0a4ff;
+  --pc: #6fe6b1;
+  --mi: #ffd968;
+  --act: #6fdcf2;
+  --other: #c9ced8;
+  --font: "Onest Variable", "Onest", system-ui, sans-serif;
+  --stage: "Literata Variable", Georgia, serif;
+  --size: 1;
+  --round: 1;
+  --pill: 99px;
+  --scheme: dark;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.ruth {
+  --p1: #6b95ff;
+  --p2: #45d1bb;
+}
+.marcus {
+  --p1: #ff8a5b;
+  --p2: #ff5f9e;
+}
+.ines {
+  --p1: #5fd68a;
+  --p2: #c7e86b;
+}
+.owen {
+  --p1: #9f8cff;
+  --p2: #6bb8ff;
+}
+.priya {
+  --p1: #ffc45c;
+  --p2: #ff8a5b;
+}
+.theo {
+  --p1: #ff7f8f;
+  --p2: #ffbe6b;
+}

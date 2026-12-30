@@ -1,0 +1,134 @@
+/* ---------- The box ---------- */
+.dock {
+  padding: 0 14px 12px;
+}
+.sug {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 2px 10px;
+}
+.could {
+  display: flex;
+  gap: 8px;
+  margin: 0 2px 9px;
+}
+.box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 6px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(26px * var(--round));
+  background: var(--well);
+  transition: border-color 0.2s;
+}
+.box:focus-within {
+  border-color: rgb(var(--tone) / 0.38);
+}
+.box textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  max-height: 30vh;
+  padding: 10px 6px 10px 14px;
+  border: 0;
+  background: none;
+  outline: none;
+  resize: none;
+  font-size: 1rem;
+  line-height: 1.4;
+  field-sizing: content;
+}
+.box textarea::placeholder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--key);
+  color: var(--on-key);
+  transition: opacity 0.2s;
+}
+.send:disabled {
+  opacity: 0.3;
+}
+.send svg {
+  width: 17px;
+  height: 17px;
+}
+.under {
+  margin-top: 9px;
+  color: var(--mute);
+  font-size: 0.8125rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.under a {
+  color: var(--ink-2);
+  text-underline-offset: 3px;
+}
+.under button {
+  margin-left: 8px;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ended-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 0 2px;
+}
+.ended-bar .btn,
+.ended-bar .ghost {
+  height: 44px;
+}
+/* Ending it: the two ways on, above the box for last words */
+.ending {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 0 12px;
+}
+.ending .btn {
+  height: auto;
+  min-height: 38px;
+  padding: 0 16px;
+  font-size: 0.875rem;
+}
+/* While it asks, it has the place to itself. */
+.ended-bar:has(.reopen) > :not(.reopen) {
+  display: none;
+}
+.reopen {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 4px 8px 6px;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+.reopen p {
+  max-width: 56ch;
+}
+.reopen > div {
+  display: flex;
+  gap: 6px;
+}

@@ -1,0 +1,154 @@
+/* ---------- Little of the page to be seen: a phone held sideways, or its keyboard open (room-to-write.ts) ---------- */
+.authed .stage {
+  height: var(--seen, 100svh);
+  margin-top: var(--seen-top, 0);
+}
+.menu {
+  max-height: calc(100svh - 76px);
+  overflow-y: auto;
+}
+@media (max-width: 1100px) {
+  [data-room~="low"] {
+    .bar {
+      height: 50px;
+    }
+    .authed .stage {
+      padding: 52px 0 6px;
+    }
+    .menu {
+      max-height: calc(100svh - 62px);
+    }
+    .more .menu {
+      max-height: calc(100svh - 112px);
+    }
+    .beside {
+      inset: 52px 12px 6px auto;
+    }
+    .home-panel {
+      max-height: calc(100svh - 58px);
+    }
+    .beside header {
+      padding-block: 12px 8px;
+    }
+    .ph {
+      flex-wrap: nowrap;
+      min-height: 0;
+      padding: 5px 10px 5px 16px;
+    }
+    .ph .avatar,
+    .ph .mark {
+      width: 28px;
+      height: 28px;
+    }
+    .ph-right .ghost {
+      height: 36px;
+    }
+    .scroll {
+      padding-block: 14px;
+    }
+    .sug,
+    .could {
+      margin-bottom: 0;
+      padding-bottom: 6px;
+    }
+    .could {
+      margin-bottom: 6px;
+      padding-bottom: 0;
+    }
+    .dock {
+      padding-bottom: 6px;
+    }
+    .under {
+      margin-top: 5px;
+    }
+  }
+  /* Sideways there is width to spare: who they are, and the box, each on one line. */
+  [data-room~="low"]:not([data-room~="writing"]) .in-room {
+    .ph-who > div {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .ph-who small {
+      flex: none;
+    }
+    .ph-who small > span {
+      display: none;
+    }
+    .ph-who small .link {
+      margin: 0 14px 0 0;
+    }
+    .dock:has(> .could) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      column-gap: 8px;
+    }
+    .could {
+      margin: 0;
+    }
+    .under {
+      grid-column: 1 / -1;
+    }
+  }
+  /* The keyboard is open: what's left belongs to the conversation. */
+  [data-room~="writing"] {
+    .bar,
+    .under {
+      display: none;
+    }
+    .authed .stage {
+      padding: 6px 0;
+    }
+    .beside {
+      inset: calc(var(--seen-top, 0px) + 6px) 12px auto auto;
+      height: calc(var(--seen, 100svh) - 12px);
+    }
+    .box textarea {
+      max-height: 84px;
+    }
+  }
+  [data-room~="writing"][data-room~="least"] {
+    .in-room .ph,
+    .sug,
+    .could {
+      display: none;
+    }
+    .dock {
+      padding-top: 6px;
+    }
+  }
+}
+
+/* No room beside the buttons then */
+@media (max-width: 380px) {
+  [data-room~="writing"] .in-room .ph-who small {
+    display: none;
+  }
+}
+
+/* ---------- Fingers ---------- */
+@media (pointer: coarse) {
+  /* An iPhone or iPad zooms the page into any box with smaller text than this, and stays there. */
+  input,
+  textarea,
+  select {
+    font-size: max(1em, 16px);
+  }
+  .box textarea,
+  .auth-form input,
+  .over-card :is(input, textarea, select),
+  .over-card .profile-form :is(input, textarea, select),
+  .shelf-search {
+    font-size: max(1rem, 16px) !important;
+  }
+  .ph-who small .link {
+    position: relative;
+  }
+  .ph-who small .link::after {
+    position: absolute;
+    inset: -8px -5px;
+    content: "";
+  }
+}

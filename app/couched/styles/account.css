@@ -1,0 +1,205 @@
+/* ---------- Account ---------- */
+.panel-chat.signing {
+  width: 100%;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--p1) 22%, transparent),
+    0 30px 120px color-mix(in srgb, var(--p1) 26%, transparent);
+}
+.signing .scroll {
+  padding-bottom: 28px;
+}
+.signing .body > p {
+  color: var(--ink);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.auth-card {
+  max-width: 420px;
+}
+.auth-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+/* Cloudflare's question takes no room until it has one. Its box is at least 300px wide. */
+.person-check {
+  position: absolute;
+}
+.person-check.asking {
+  position: static;
+  min-height: 65px;
+}
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field > span:first-child {
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.auth-form input {
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(13px * var(--round));
+  background: var(--well);
+  font-size: 1rem;
+  outline: none;
+}
+.auth-form input:focus {
+  border-color: var(--ink);
+}
+.pw {
+  position: relative;
+  display: block;
+}
+.pw input {
+  padding-right: 76px;
+}
+.pw-eye {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: calc(9px * var(--round));
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.pw-eye:hover {
+  color: var(--ink);
+}
+.field-error {
+  font-size: 0.875rem;
+}
+.field-error[hidden] {
+  display: none;
+}
+/* Out of AI for today, and their own key */
+.over-card {
+  width: min(480px, 100vw - 24px);
+  max-height: calc(100svh - 24px);
+  padding: 0;
+  border: 1px solid rgb(var(--tone) / 0.2);
+  border-radius: calc(24px * var(--round));
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 30px 80px color-mix(in srgb, var(--drop) 55%, transparent);
+  overflow: auto;
+}
+.over-card::backdrop {
+  background: rgba(5, 6, 8, 0.6);
+}
+.over-card > div {
+  position: relative;
+  padding: 28px 28px 24px;
+}
+.over-card .look-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  color: var(--ink-2);
+}
+.over-card h2 {
+  padding-right: 40px;
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.out-lead {
+  margin-top: 8px;
+  color: var(--ink-2);
+}
+.over-card section {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.over-card h3 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+.over-card ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 20px;
+}
+.over-card li::marker {
+  color: var(--mute);
+}
+.over-card a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline 1px rgb(var(--tone) / 0.4);
+  text-underline-offset: 3px;
+}
+.over-card form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  margin-top: 14px;
+}
+.over-card form > p {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+}
+.over-card input {
+  height: 46px;
+  min-width: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line-2);
+  border-radius: calc(13px * var(--round));
+  background: var(--well);
+  outline: none;
+}
+.over-card input:focus {
+  border-color: var(--ink);
+}
+.secret {
+  -webkit-text-security: disc;
+}
+.secret:placeholder-shown {
+  -webkit-text-security: none;
+}
+.over-card footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.over-card footer:empty {
+  display: none;
+}
+.failed-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.failed-acts:empty {
+  display: none;
+}
+.eval-head button {
+  margin-left: auto;
+  font-size: 0.8125rem;
+}
+@media (max-width: 460px) {
+  .over-card form {
+    grid-template-columns: 1fr;
+  }
+  .over-card > div {
+    padding: 24px 20px 20px;
+  }
+}
+.fine {
+  margin-top: 14px;
+  color: var(--mute);
+  font-size: 0.84375rem;
+  line-height: 1.5;
+}

@@ -1,0 +1,48 @@
+allowBuilds:
+  tesseract.js: true
+  ffmpeg-static: true
+  esbuild: true
+  "@anthropic-ai/claude-code": true
+  onnxruntime-node: true
+  protobufjs: true
+
+overrides:
+  # It needs a named import that later versions dropped. Only reads file names while building.
+  "@react-router/fs-routes>minimatch": "10.2.6"
+  nf3: "0.3.17"
+  "@assistant-ui/tap": "^0.5.14"
+  "@assistant-ui/store": ">=0.2.9 <0.2.14"
+  # Security fixes the framework hasn't picked up yet.
+  better-auth: "^1.7.31"
+  "@better-auth/core": "^1.7.31"
+  "@better-auth/drizzle-adapter": "^1.7.31"
+  "@modelcontextprotocol/server": "^2.3.0"
+  cross-spawn: "^7.1.1"
+  fast-xml-parser: "^5.12.1"
+  happy-dom: "^21.0.4"
+  i18next: "^26.3.4"
+  postcss-selector-parser: "^6.1.5"
+  "linkedom>htmlparser2": "^12.0.0"
+  "@agent-native/core>minimatch": "^11.0.8"
+  "@agent-native/core>@anthropic-ai/sdk": "^0.91.1"
+  "@ag-ui/core>zod": "^4.6.7"
+
+patchedDependencies:
+  # Passwords from 8 characters, not 12: the framework has no setting for it.
+  # If an update stops this from fitting, installing fails and says so.
+  "@agent-native/core": patches/@agent-native__core.patch
+
+minimumReleaseAgeExclude:
+  - typescript-7
+  - typescript
+  - fast-xml-parser
+  - "@sentry/*"
+  - "@typescript/*"
+  - "@agent-native/recap-cli"
+  - "@agent-native/toolkit"
+  - "@agent-native/agentkit"
+  - "@agent-native/actions"
+  - "@modelcontextprotocol/server"
+  - "@modelcontextprotocol/node"
+  - "@modelcontextprotocol/core"
+  - "@modelcontextprotocol/client"
