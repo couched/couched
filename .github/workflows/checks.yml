@@ -93,7 +93,13 @@ jobs:
         run: |
           echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker tag couched:e2e "ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA"
-          docker push --quiet "ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA"
+          # Twice more if it fails, and why where everyone can read it.
+          for wait in 10 30 0; do
+            docker push --quiet "ghcr.io/$GITHUB_REPOSITORY:$GITHUB_SHA" 2> why && exit 0
+            echo "::warning title=Not published::$(tail -c 600 why | tr '\n' ' ')"
+            sleep "$wait"
+          done
+          exit 1
 
   scan:
     name: Secrets, risky code, Dockerfile
