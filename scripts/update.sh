@@ -1,8 +1,8 @@
 #!/bin/sh
 # Fetches the newest version that passed every check on GitHub and switches to
-# it. If that one doesn't start, the one before comes back. Every two minutes,
+# it. If that one doesn't start, the one before comes back. Every minute,
 # from the server's own crontab:
-#   */2 * * * * cd /srv/couched && sh scripts/update.sh >> backups/updates 2>&1
+#   * * * * * cd /srv/couched && sh scripts/update.sh >> backups/updates 2>&1
 # Says nothing when there is nothing new.
 set -eu
 cd "$(dirname "$0")/.."

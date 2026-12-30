@@ -74,7 +74,7 @@ Every change on `main` that passes all the checks on GitHub becomes `ghcr.io/cou
 sh scripts/update.sh
 ```
 
-Run it every two minutes with the line at the top of that file. The server asks, so GitHub needs no key to it and never learns where it is. `COUCHED_RELEASE` names another image, such as your fork's. It doesn't touch `compose.production.yaml`, the scripts or your settings: when a change needs those, copy them over first. Going back doesn't undo what a new version changed in the database, so a migration must leave the version before it working.
+Run it every minute with the line at the top of that file. The server asks, so GitHub needs no key to it and never learns where it is. `COUCHED_RELEASE` names another image, such as your fork's. It doesn't touch `compose.production.yaml`, the scripts or your settings: when a change needs those, copy them over first. Going back doesn't undo what a new version changed in the database, so a migration must leave the version before it working.
 
 ## Back up
 
