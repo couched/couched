@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { beforeAll, expect, it } from "vitest";
+import { beforeAll, expect, it, vi } from "vitest";
 
 import { someone } from "../../test/people.js";
 import { getDb } from "../db/index.js";
@@ -42,4 +42,11 @@ it("is gone once it's removed", async () => {
 it("says what is wrong with a key that doesn't work", async () => {
   expect(await tryKey(KEY, createFakeEngine([{ text: "Yes." }]))).toBeNull();
   expect(await tryKey(KEY, createFakeEngine([]))).toContain("couldn’t be reached");
+});
+
+it("doesn't take a key that never got an answer", async () => {
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort());
+  const quiet = { ...createFakeEngine([]), async *stream() {} };
+  expect(await tryKey(KEY, quiet)).toContain("couldn’t be reached");
+  timeout.mockRestore();
 });

@@ -6,7 +6,7 @@ import { patientErrors, requireAdmin, withPatientErrors } from "./_lib/patient-e
 
 export default defineAction({
   description: "Messages from the contact form, unread first. Admin only.",
-  schema: z.object({ from: z.coerce.number().int().min(0).default(0) }),
+  schema: z.object({ shown: z.coerce.number().int().min(0).default(0) }),
   outputSchema: z.object({
     total: z.number(),
     unread: z.number(),
@@ -25,8 +25,8 @@ export default defineAction({
   http: { method: "GET" },
   agentTool: false,
   errors: patientErrors,
-  run: async ({ from }, ctx) => {
+  run: async ({ shown }, ctx) => {
     requireAdmin(ctx);
-    return withPatientErrors(() => listMessages(from));
+    return withPatientErrors(() => listMessages(shown));
   },
 });

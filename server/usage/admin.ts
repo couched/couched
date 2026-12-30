@@ -5,7 +5,7 @@
 // guard:allow-unscoped — every query counts across everyone, for the admin only (requireAdmin in the actions)
 import { sql } from "drizzle-orm";
 
-import { pausedBefore } from "../account/gone.js";
+import { goneAs } from "../account/gone.js";
 import { getDb } from "../db/index.js";
 import { rowsOf } from "../db/rows.js";
 import { SKILLS } from "../domain/skills.js";
@@ -109,6 +109,7 @@ export async function adminNumbers(range: number, now = new Date()): Promise<Adm
     jobs,
     failures,
     reuse,
+    reached,
   ] = await Promise.all([
     rows<Record<string, unknown>>(sql`SELECT
       (SELECT count(*) FROM "user" WHERE created_at >= ${today}) AS "newPeople",
@@ -116,13 +117,7 @@ export async function adminNumbers(range: number, now = new Date()): Promise<Adm
       (SELECT count(*) FROM patient_sessions WHERE started_at >= ${today}) AS sessions,
       (SELECT count(*) FROM practice_scenes WHERE created_at >= ${today}) AS practised,
       (SELECT count(*) FROM coach_notes WHERE created_at >= ${today}) AS "coachQuestions",
-      (SELECT sum(cost_micros) FROM ${CALLS} calls WHERE created_at >= ${today} AND NOT own_key) AS spent,
-      (SELECT count(*) FROM (
-        SELECT c.owner_email FROM ${CALLS} c LEFT JOIN people p USING (owner_email)
-        WHERE c.created_at >= ${today} AND NOT c.own_key
-        GROUP BY c.owner_email, p.daily_micros
-        HAVING sum(c.cost_micros) >= coalesce(p.daily_micros, ${limits.person}::bigint)
-      ) reached) AS "atLimit"`),
+      (SELECT sum(cost_micros) FROM ${CALLS} calls WHERE created_at >= ${today} AND NOT own_key) AS spent`),
     rows<{ day: string } & Record<string, unknown>>(sql`
       WITH who AS (SELECT DISTINCT d.owner_email, ${day("d.at")} AS day FROM ${DONE} d WHERE d.at >= ${since}),
       seen AS (
@@ -180,6 +175,7 @@ export async function adminNumbers(range: number, now = new Date()): Promise<Adm
     rows<{ reused: unknown; local: unknown }>(sql`
       SELECT coalesce(sum(cache_read_tokens)::float / nullif(sum(input_tokens), 0), 0) AS reused, count(*) FILTER (WHERE engine = 'couched-claude-code') AS local
       FROM ${CALLS} calls WHERE created_at >= ${since}`),
+    atLimit(limits.person, today),
   ]);
 
   const step = numbers(steps[0]);
@@ -187,7 +183,7 @@ export async function adminNumbers(range: number, now = new Date()): Promise<Adm
   return {
     limits,
     estimated: Number(reuse[0]?.local ?? 0) > 0,
-    today: numbers(todays[0]) as AdminNumbers["today"],
+    today: { ...numbers(todays[0]), atLimit: reached } as AdminNumbers["today"],
     days: days.map(({ day: date, ...counts }) => ({
       day: date,
       ...(numbers(counts) as Omit<AdminNumbers["days"][number], "day">),
@@ -261,28 +257,92 @@ export async function listPeople(
     )
     SELECT f.*, p.daily_micros, coalesce(p.paused, false) AS paused,
       (SELECT count(*) FROM patient_sessions s WHERE s.owner_email = f.email) AS sessions,
-      (SELECT sum(cost_micros) FROM ${CALLS} c WHERE c.owner_email = f.email AND NOT own_key AND c.created_at >= ${today}) AS spent_today,
-      (SELECT sum(cost_micros) FROM ${CALLS} c WHERE c.owner_email = f.email AND NOT own_key) AS spent,
       EXISTS (SELECT 1 FROM app_secrets a WHERE a.scope = 'user' AND a.scope_id = f.email AND a.key = 'COUCHED_OWN_CLAUDE_KEY') AS own_key
     FROM found f LEFT JOIN people p ON p.owner_email = f.email
     ORDER BY f.seen DESC NULLS LAST, f.created_at DESC`);
   const iso = (value: unknown) => new Date(value as string).toISOString();
-  // Paused before they deleted an account with the same email: still paused.
-  const before = await Promise.all(found.map((row) => pausedBefore(String(row.email))));
+  const kept = await keptOf(
+    found.map((row) => String(row.email)),
+    today,
+  );
   return {
     total: Number(found[0]?.total ?? 0),
-    people: found.map((row, n) => ({
+    people: found.map((row) => ({
       email: String(row.email),
       joined: iso(row.created_at),
       seen: row.seen ? iso(row.seen) : null,
       sessions: Number(row.sessions),
-      spentToday: Number(row.spent_today ?? 0),
-      spent: Number(row.spent ?? 0),
+      spentToday: kept.get(String(row.email))?.today ?? 0,
+      spent: kept.get(String(row.email))?.inAll ?? 0,
       ownKey: row.own_key === true,
       limit: row.daily_micros === null ? null : Number(row.daily_micros),
-      paused: row.paused === true || before[n] === true,
+      paused: row.paused === true || kept.get(String(row.email))?.paused === true,
     })),
   };
+}
+
+/**
+ * What each of these people spent on the site's money, and whether they were
+ * paused before. Both also from an account with the same email that they
+ * deleted, as the limits count it (`spentBy` and `standingOf`).
+ */
+async function keptOf(
+  emails: string[],
+  today: string,
+): Promise<Map<string, { today: number; inAll: number; paused: boolean }>> {
+  const kept = new Map(emails.map((email) => [email, { today: 0, inAll: 0, paused: false }]));
+  if (!emails.length) return kept;
+  const whose = new Map(
+    emails.flatMap((email) => [[email, email] as const, [goneAs(email), email] as const]),
+  );
+  const names = sql.join(
+    [...whose.keys()].map((name) => sql`${name}`),
+    sql`, `,
+  );
+  const [spent, paused] = await Promise.all([
+    rows<{ name: string; today: unknown; in_all: unknown }>(sql`
+      SELECT owner_email AS name, sum(cost_micros) FILTER (WHERE created_at >= ${today}) AS today, sum(cost_micros) AS in_all
+      FROM ${CALLS} calls WHERE NOT own_key AND owner_email IN (${names}) GROUP BY 1`),
+    rows<{ name: string }>(sql`SELECT key AS name FROM gone WHERE paused AND key IN (${names})`),
+  ]);
+  const of = (name: string) => kept.get(whose.get(name) ?? "");
+  for (const row of spent) {
+    const person = of(row.name);
+    if (!person) continue;
+    person.today += Number(row.today ?? 0);
+    person.inAll += Number(row.in_all ?? 0);
+  }
+  for (const { name } of paused) {
+    const person = of(name);
+    if (person) person.paused = true;
+  }
+  return kept;
+}
+
+/** How many people have used all of today's limit, counting what they spent before deleting an account with the same email. */
+async function atLimit(everyone: number | null, today: string): Promise<number> {
+  const spent = await rows<{ name: string; spent: unknown; daily: unknown }>(sql`
+    SELECT c.owner_email AS name, p.daily_micros AS daily, sum(c.cost_micros) AS spent
+    FROM ${CALLS} c LEFT JOIN people p USING (owner_email)
+    WHERE c.created_at >= ${today} AND NOT c.own_key GROUP BY 1, 2`);
+  // Nobody left today: nobody came back either.
+  const back = spent.some(({ name }) => name.startsWith("deleted:"))
+    ? await rows<{ email: string; daily: unknown }>(
+        sql`SELECT u.email, p.daily_micros AS daily FROM "user" u LEFT JOIN people p ON p.owner_email = u.email`,
+      )
+    : [];
+  const whose = new Map(back.map((person) => [goneAs(person.email), person]));
+  const people = new Map<string, { spent: number; daily: unknown }>();
+  for (const row of spent) {
+    const now = whose.get(row.name);
+    const name = now?.email ?? row.name;
+    const daily = now ? now.daily : row.daily;
+    people.set(name, { spent: (people.get(name)?.spent ?? 0) + Number(row.spent), daily });
+  }
+  return [...people.values()].filter((person) => {
+    const limit = person.daily === null ? everyone : Number(person.daily);
+    return limit !== null && person.spent >= limit;
+  }).length;
 }
 
 /** The email an account was made with, however it was typed here; null if there is none. */

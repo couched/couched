@@ -1,6 +1,9 @@
 /** Which columns the admin's view of the database may show, and what puts the newest row first. */
 import { anyOf } from "./patterns.js";
 
+/** How many rows make a page, for the server and the page's own buttons alike. */
+export const ROWS = 25;
+
 export interface Column {
   name: string;
   /** As Postgres calls it: text, int4, jsonb, timestamptz… */

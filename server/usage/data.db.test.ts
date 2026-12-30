@@ -5,7 +5,8 @@ import { expect, it } from "vitest";
 
 import { patientOf, someone } from "../../test/people.js";
 import { getDb } from "../db/index.js";
-import { listTables, readTable, ROWS } from "./data.js";
+import { ROWS } from "../domain/data-columns.js";
+import { listTables, readTable } from "./data.js";
 
 it("lists every table, and says which are Couched's own", async () => {
   const tables = await listTables();

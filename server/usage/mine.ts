@@ -1,5 +1,5 @@
 /** What someone sees of their own use: today so far, and the key they brought. */
-import { dayOf, nextDay } from "../domain/spending.js";
+import { nextDay } from "../domain/spending.js";
 import { spentBy, standingOf } from "./limits.js";
 import { unreadMessages } from "./messages.js";
 import { readOwnKey } from "./own-key.js";
@@ -20,13 +20,10 @@ export interface MyUse {
 
 export async function myUse(ownerEmail: string, now = new Date()): Promise<MyUse> {
   const key = await readOwnKey(ownerEmail);
-  const [standing, spent] = await Promise.all([
-    standingOf(ownerEmail, { ownKey: key !== null }),
-    spentBy(ownerEmail, dayOf(now), false),
-  ]);
+  const standing = await standingOf(ownerEmail, { ownKey: key !== null });
   const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
   return {
-    spent,
+    spent: standing.personSpent,
     limit: standing.admin ? null : standing.personLimit,
     backAt: nextDay(now).toISOString(),
     // The framework puts dots in front of the last four.

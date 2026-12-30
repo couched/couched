@@ -67,6 +67,8 @@ export async function tryKey(
           "Claude couldn’t be reached to check the key. Try again in a minute."
         );
     }
+    // One that was stopped for taking too long may end quietly, having proved nothing.
+    patience.throwIfAborted();
     return null;
   } catch (error) {
     return (

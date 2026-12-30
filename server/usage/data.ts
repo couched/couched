@@ -8,9 +8,8 @@ import { getTableName, is, Table, sql, type SQL } from "drizzle-orm";
 
 import { getDb, schema } from "../db/index.js";
 import { rowsOf } from "../db/rows.js";
-import { type Column, isShown, newestBy } from "../domain/data-columns.js";
+import { type Column, isShown, newestBy, ROWS } from "../domain/data-columns.js";
 
-export const ROWS = 25;
 /** Longer than any profile. */
 const CELL = 20_000;
 const LONGEST_MS = 5_000;

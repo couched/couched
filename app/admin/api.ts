@@ -25,10 +25,10 @@ export const adminApi = {
       limit,
       paused,
     }),
-  messages: (from: number) =>
+  messages: (shown: number) =>
     callAction<{ messages: Message[]; total: number; unread: number }>(
       "list-messages",
-      { from },
+      { shown },
       { method: "GET" },
     ),
   markMessage: (id: string, read: boolean) =>

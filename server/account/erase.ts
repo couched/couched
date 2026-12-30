@@ -19,6 +19,9 @@ import { goneAs, leaving, left, nothingNew } from "./gone.js";
 const WHOSE =
   "^(email|[a-z_]+_email|owner|account|recipient|created_by|updated_by|invited_by|principal_id|user_id|[a-z_]*scope_id|scope_key|session_id)$";
 
+/** Every way Postgres can keep an email or an id: a framework update could pick another one. */
+const WORDS = sql`('text', 'varchar', 'bpchar', 'citext', 'uuid')`;
+
 /**
  * What somebody typed as their address in the contact form. Anyone can type
  * anyone's, so it doesn't say whose the message is; its `account` does.
@@ -55,11 +58,11 @@ export async function eraseAccount(ownerEmail: string): Promise<void> {
     const columns = await list<{ table_name: string; column_name: string }>(sql`
       SELECT c.table_name, c.column_name FROM information_schema.columns c
       JOIN information_schema.tables t USING (table_schema, table_name)
-      WHERE c.table_schema = current_schema() AND t.table_type = 'BASE TABLE' AND c.data_type = 'text' AND c.column_name ~ ${WHOSE}`);
+      WHERE c.table_schema = current_schema() AND t.table_type = 'BASE TABLE' AND c.udt_name IN ${WORDS} AND c.column_name ~ ${WHOSE}`);
     for (const { table_name: table, column_name: column } of columns) {
       if (table === ONLY_TYPED.table && column === ONLY_TYPED.column) continue;
       await tx.execute(
-        sql`DELETE FROM ${sql.identifier(table)} WHERE lower(${sql.identifier(column)}) IN (${names})`,
+        sql`DELETE FROM ${sql.identifier(table)} WHERE lower(${sql.identifier(column)}::text) IN (${names})`,
       );
     }
     for (const { org_id: id } of alone)

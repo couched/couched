@@ -87,7 +87,7 @@ const LISTS: Record<string, string> = {
 const ADMINS: Record<string, unknown> = {
   "delete-message": { id: "x" },
   "get-admin-numbers": { days: 30 },
-  "list-messages": { from: 0 },
+  "list-messages": { shown: 0 },
   "list-people": { search: "", from: 0 },
   "list-tables": {},
   "mark-message": { id: "x", read: true },

@@ -1,21 +1,23 @@
 import { randomUUID } from "node:crypto";
 
 import { sql } from "drizzle-orm";
-import { expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 
 import { goes, patientOf, returns, says, someone } from "../../test/people.js";
 import { SCENE } from "../../test/scene.js";
+import { eraseAccount } from "../account/erase.js";
 import { getDb, schema } from "../db/index.js";
 import { createFakeEngine } from "../llm/fake-engine.js";
 import { endSession, sendToPatient } from "../patients/in-session.js";
 import { startSession } from "../patients/sessions.js";
 import { adminNumbers, listPeople, personExists } from "./admin.js";
-import { RUNNING_CALL } from "./limits.js";
+import { RUNNING_CALL, setPersonLimit, standingOf } from "./limits.js";
+
+afterEach(() => vi.unstubAllEnvs());
 
 const NOW = new Date();
 const DAY = 86_400_000;
-async function joins(daysAgo = 0) {
-  const email = someone();
+async function joins(daysAgo = 0, email = someone()) {
   const at = new Date(NOW.getTime() - daysAgo * DAY).toISOString();
   await getDb().execute(
     sql`INSERT INTO "user" (id, name, email, email_verified, created_at, updated_at) VALUES (${randomUUID()}, 'x', ${email}, true, ${at}, ${at})`,
@@ -126,4 +128,19 @@ it("counts evaluations in practice scenes with the ones in sessions", async () =
   expect((await adminNumbers(7)).approaches).toEqual([
     { name: "CBT", helpful: 1, mixed: 0, missed: 0, disagreed: 1 },
   ]);
+});
+
+it("counts what somebody spent before deleting their account, as the limit does", async () => {
+  vi.stubEnv("COUCHED_ADMIN_EMAIL", "admin@example.com");
+  const email = await joins();
+  await call(email, 400_000);
+  const before = (await adminNumbers(7, NOW)).today.atLimit;
+  await eraseAccount(email);
+  await joins(0, email);
+  await setPersonLimit(email, 450_000, false);
+  await call(email, 60_000);
+  const [person] = (await listPeople(email, 0, NOW)).people;
+  expect(person).toMatchObject({ spentToday: 460_000, spent: 460_000, paused: false });
+  expect((await standingOf(email, { ownKey: false })).personSpent).toBe(person!.spentToday);
+  expect((await adminNumbers(7, NOW)).today.atLimit).toBe(before + 1);
 });

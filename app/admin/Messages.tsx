@@ -14,11 +14,11 @@ export function Messages() {
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  async function load(from: number) {
+  async function load(shown: number) {
     try {
-      const found = await adminApi.messages(from);
+      const found = await adminApi.messages(shown);
       setMessages((now) =>
-        from
+        shown
           ? [
               ...(now ?? []),
               ...found.messages.filter(({ id }) => !now?.some((one) => one.id === id)),

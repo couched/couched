@@ -49,17 +49,20 @@ export async function keepMessage(message: {
 
 const PAGE = 10;
 
-/** Unread ones first, then the latest. */
+/**
+ * Unread ones first, then the latest. Reading one moves it down, so the next
+ * page can't start where the last one ended: it is everything from the top,
+ * with room for a page more than are already shown.
+ */
 export async function listMessages(
-  from: number,
+  shown: number,
 ): Promise<{ messages: Message[]; total: number; unread: number }> {
   const [rows, [counts]] = await Promise.all([
     getDb()
       .select()
       .from(contactMessages)
       .orderBy(contactMessages.read, desc(contactMessages.createdAt))
-      .limit(PAGE)
-      .offset(from),
+      .limit(shown + PAGE),
     getDb()
       .select({
         total: count(),

@@ -123,6 +123,19 @@ it("leaves nothing of theirs in any table, and everyone else's things alone", as
   expect(await whereIs(other.session)).toContain("turns");
 });
 
+it("finds what is theirs however the framework keeps an email or an id", async () => {
+  const db = getDb();
+  await db.execute(sql`CREATE TABLE later (user_email varchar(255), user_id uuid)`);
+  const [leaving, staying] = [someone(), someone()];
+  const { user } = await settledIn(leaving);
+  await db.execute(
+    sql`INSERT INTO later VALUES (${leaving}, NULL), (NULL, ${user}::uuid), (${staying}, NULL)`,
+  );
+  await eraseAccount(leaving);
+  expect(await list(sql`SELECT user_email FROM later`)).toEqual([{ user_email: staying }]);
+  await db.execute(sql`DROP TABLE later`);
+});
+
 it("leaves a message that only gave their address: anyone could have typed it", async () => {
   const email = someone();
   await settledIn(email);

@@ -26,7 +26,12 @@ export function isReactsOwn(code: string, own: ReactsOwn): boolean {
 }
 
 let found: Promise<ReactsOwn> | undefined;
-export const reactsOwn = (): Promise<ReactsOwn> => (found ??= render());
+/** Every page waits for this, so one that failed is tried again for the next page instead of being kept. */
+export const reactsOwn = (): Promise<ReactsOwn> =>
+  (found ??= render().catch((error: unknown) => {
+    found = undefined;
+    throw error;
+  }));
 
 async function render(): Promise<ReactsOwn> {
   const Later = lazy(

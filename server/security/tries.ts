@@ -9,7 +9,11 @@ import { hashed } from "./hash.js";
 const { tries } = schema;
 const DAY = 24 * 60 * 60_000;
 
-/** Counts this try. Null when it may go ahead, otherwise how long to wait, in minutes. */
+/**
+ * Counts this try. Null when it may go ahead, otherwise how long to wait, in minutes.
+ * One that is stopped for where it comes from doesn't count against the account
+ * as well: otherwise a single place could lock anyone out by going on trying.
+ */
 export async function countTry(
   door: Door,
   from: { address: string | null; account: string | null },
@@ -24,6 +28,7 @@ export async function countTry(
     const starts = new Date(Math.floor(now.getTime() / windowMs) * windowMs);
     return [
       {
+        of,
         key: hashed(`${door} ${of} ${what}`),
         starts,
         ends: starts.getTime() + windowMs,
@@ -31,6 +36,31 @@ export async function countTry(
       },
     ];
   });
+  if (Math.random() < 0.01)
+    await getDb()
+      .delete(tries)
+      .where(lt(tries.startsAt, new Date(now.getTime() - 2 * DAY)));
+  const wait = await count(
+    counted.filter(({ of }) => of !== "account"),
+    now,
+  );
+  return (
+    wait ??
+    (await count(
+      counted.filter(({ of }) => of === "account"),
+      now,
+    ))
+  );
+}
+
+interface Counted {
+  key: string;
+  starts: Date;
+  ends: number;
+  most: number;
+}
+
+async function count(counted: Counted[], now: Date): Promise<number | null> {
   if (!counted.length) return null;
   const rows = await getDb()
     .insert(tries)
@@ -40,11 +70,6 @@ export async function countTry(
       set: { times: sql`${tries.times} + 1` },
     })
     .returning({ key: tries.key, times: tries.times });
-  if (Math.random() < 0.01)
-    await getDb()
-      .delete(tries)
-      .where(lt(tries.startsAt, new Date(now.getTime() - 2 * DAY)));
-
   const times = new Map(rows.map((row) => [row.key, row.times]));
   const waits = counted
     .filter(({ key, most }) => (times.get(key) ?? 0) > most)

@@ -321,7 +321,7 @@ Scripts and styles are compressed when the site is built (`vite.config.ts`), and
 - Custom patients: the README asks people not to describe a real client. Nothing checks for it: a therapist decides who they practise with.
 - Couched answers only at the addresses it uses (`server/domain/ways-in.ts`). The framework's own chat, database tools and settings, which would get round the limits and show what a patient holds back, aren't there, and a new version of the framework can't add a door nobody looked at.
 - Pages can't be framed, and run only the scripts Couched sent (`server/security/headers.ts`).
-- Too many logins, sign-ups or messages from one place are stopped for a while (`server/domain/tries.ts`). The other side of that: someone can lock an account for an hour by guessing wrong a hundred times, and in production Couched won't start without `COUCHED_IP_HEADER`, because everyone behind the proxy would share one address's limits.
+- Too many logins, sign-ups or messages from one place are stopped for a while (`server/domain/tries.ts`). The other side of that: someone can lock an account for an hour by guessing wrong a hundred times, though not from one place alone, and in production Couched won't start without `COUCHED_IP_HEADER`, because everyone behind the proxy would share one address's limits.
 - A request has to say how long it is, and can't be longer than 512 KB.
 - The framework's audit log is off: it kept a copy of what people typed, even after they deleted it.
 - Everything stays in your own Postgres. What you type goes to the model you chose, and nowhere else.

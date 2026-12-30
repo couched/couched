@@ -5,12 +5,12 @@
  */
 import { Fragment, useEffect, useEffectEvent, useRef, useState } from "react";
 
+import { ROWS } from "../../server/domain/data-columns";
 import { problem } from "../couched/api";
 import { Icons } from "../couched/Icons";
 import { AdminBar, notForThem } from "./AdminBar";
 import { adminApi, type TablePage, type TableRow } from "./api";
 
-const ROWS = 25;
 const FIRST = "patients";
 /** The table is in the address, so a reload stays on it. */
 const asked = () =>

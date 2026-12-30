@@ -30,6 +30,18 @@ it("stops one account being guessed from many places", async () => {
   expect(waits.filter((wait) => wait === null)).toHaveLength(100);
 });
 
+it("doesn't let one place lock somebody else out, however long it goes on", async () => {
+  const account = someone();
+  for (const quarter of [0, 1, 2, 3])
+    await tryTimes(
+      150,
+      () => ({ address: "81.2.73.1", account }),
+      new Date(NOON.getTime() + quarter * 15 * 60_000),
+    );
+  const later = new Date(NOON.getTime() + 50 * 60_000);
+  expect(await countTry("login", { address: "81.2.73.2", account }, later)).toBeNull();
+});
+
 it("lets them try again later, and leaves everyone else alone", async () => {
   const account = someone();
   await tryTimes(30, () => ({ address: "81.2.71.1", account }));
