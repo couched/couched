@@ -104,7 +104,8 @@ export function HomeChat({
           </div>
         ) : null}
       </div>
-      <div className="scroll" ref={scroller}>
+      {/* Past the first message there are cards and answers that aren't kept anywhere. */}
+      <div className="scroll" ref={scroller} data-only-here={items.length > 1 ? "" : undefined}>
         <div
           className="convo"
           role="log"

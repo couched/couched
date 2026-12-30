@@ -13,6 +13,7 @@ import { Contact } from "./Contact";
 import { Home } from "./Home";
 import { Icons } from "./Icons";
 import { morph } from "./morph";
+import { useNewest } from "./newest";
 import { TopBar } from "./TopBar";
 import { tintFor, Welcome } from "./Welcome";
 
@@ -20,6 +21,7 @@ export default function CouchedPage({ stranger }: { stranger: boolean }) {
   const [who, setWho] = useState<WhoIsHere | null>(null);
   const [contact, setContact] = useState(false);
   const { pathname } = useLocation();
+  useNewest();
   const look = useCallback(() => {
     setWho(null);
     void whoIsHere().then(setWho);

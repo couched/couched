@@ -38,6 +38,8 @@ interface Note {
   /** The change it made to the patient, to look at from here: on a phone the panel covers the room. */
   changeId?: string | null;
   failed?: boolean;
+  /** Not kept with the session: gone when the page is loaded again. */
+  onlyHere?: boolean;
   /** What is being done, while there's no answer yet. */
   work?: string;
   /** What the button did, to do it again if it failed. */
@@ -151,7 +153,12 @@ export function useCoachChat(
     const settle = (settled: Partial<Note>) =>
       setNotes((list) => list.map((note) => (note.id === id ? { ...note, ...settled } : note)));
     await job().then(
-      (given) => settle("answer" in given ? given : { answer: inWords(given), suggested: given }),
+      (given) =>
+        settle(
+          "answer" in given
+            ? { ...given, onlyHere: true }
+            : { answer: inWords(given), suggested: given },
+        ),
       (err: unknown) => settle({ answer: problem(err), failed: true }),
     );
     if (isHere()) setAsking(false);
@@ -172,7 +179,7 @@ export function useCoachChat(
       setNotes((list) =>
         note.question === null && list.some((other) => other.answer === note.answer)
           ? list
-          : [...list, { id: nextId.current++, sources: [], ...note }],
+          : [...list, { id: nextId.current++, sources: [], ...note, onlyHere: true }],
       ),
     reset: (next) => {
       still.current = latest();
@@ -329,7 +336,15 @@ export function CoachPanel({
           </p>
         </div>
       ) : null}
-      <div className="coach-notes" ref={thread} role="log" aria-live="polite">
+      <div
+        className="coach-notes"
+        ref={thread}
+        role="log"
+        aria-live="polite"
+        data-only-here={
+          notes.some((note) => note.onlyHere || note.changeId || note.failed) ? "" : undefined
+        }
+      >
         {notes.length ? (
           notes.map((note) => {
             const isLatest = note === latest;

@@ -352,6 +352,8 @@ it("shows what a change did from the Coach's answer, and offers nothing when not
     await answer("get-session", SESSION);
     await screen.findByText(`Done, ${n}.`);
     expect(screen.queryAllByRole("button", { name: "What changed" })).toHaveLength(n);
+    // The button isn't kept with the answer, so the page may not load itself again meanwhile.
+    expect(document.querySelectorAll("[data-only-here]")).toHaveLength(n);
   }
   await userEvent.click(screen.getByRole("button", { name: "What changed" }));
   await waitFor(() => expect(called).toContain("get-patient-changes"));

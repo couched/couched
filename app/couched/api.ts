@@ -90,11 +90,18 @@ export function tellOutOfAi(error: ActionError & { code: OutOfAi }): void {
 }
 
 /** fetch, with a message people can use when the app can't be reached. */
+let waiting = 0;
+/** Is anything still being waited for? */
+export const underWay = (): boolean => waiting > 0;
+
 async function reach(path: string, init: RequestInit): Promise<Response> {
+  waiting++;
   try {
     return await fetch(path, init);
   } catch {
     throw new ActionError("Couldn't connect. Try again.", "offline");
+  } finally {
+    waiting--;
   }
 }
 

@@ -360,7 +360,12 @@ export function SessionRoom({
           ) : (
             <>
               {ending ? (
-                <div className="ending" role="group" aria-label="End the session?">
+                <div
+                  className="ending"
+                  role="group"
+                  aria-label="End the session?"
+                  data-only-here=""
+                >
                   <button className="ghost" type="button" onClick={() => setEnding(false)}>
                     Keep going
                   </button>

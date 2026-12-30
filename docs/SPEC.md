@@ -313,7 +313,7 @@ test/           what the tests with a real database share
 e2e/            a browser going through the app
 ```
 
-Scripts and styles are compressed when the site is built (`vite.config.ts`), and kept by the browser for a year: a first visit is about 220 KB, a later one about 15 KB. Pages are compressed as they are made, and their headers name the styles first, so the first drawing doesn’t wait for the scripts (`server/routes/[...page].get.ts`). Whoever may be signed in has their lists and the session asked for while it is still being found out who they are (`askAhead` in `app/couched/api.ts`). Pages themselves are never kept.
+Scripts and styles are compressed when the site is built (`vite.config.ts`), and kept by the browser for a year: a first visit is about 220 KB, a later one about 15 KB. Pages are compressed as they are made, and their headers name the styles first, so the first drawing doesn’t wait for the scripts (`server/routes/[...page].get.ts`). Whoever may be signed in has their lists and the session asked for while it is still being found out who they are (`askAhead` in `app/couched/api.ts`). Pages themselves are never kept. A page that is open when a new version goes live loads itself again (`app/couched/newest.ts`): as someone comes back to it, or once it has been left alone for half a minute, and never while something is written, open, on its way or nowhere but on the screen.
 
 ## 12. Privacy and safety
 
