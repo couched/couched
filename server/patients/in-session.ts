@@ -10,10 +10,12 @@ import { and, desc, eq } from "drizzle-orm";
 
 import { outOfRoleMessage, steppedOutOfRole } from "../agents/safety.js";
 import { getDb, schema } from "../db/index.js";
+import { stateAfterChange } from "../domain/change.js";
 import { formatClock } from "../domain/clock.js";
 import { endingBegins } from "../domain/ending.js";
+import type { PatientProfile } from "../domain/profile.js";
 import { rewindClock, rewindState } from "../domain/rewind.js";
-import { initialState } from "../domain/state-rules.js";
+import { initialState, type PatientState } from "../domain/state-rules.js";
 import { type Options, PatientError } from "./errors.js";
 import { feedbackOn, therapistReply } from "./replies.js";
 import { getSession } from "./sessions.js";
@@ -24,6 +26,7 @@ import {
   eraseFrom,
   firstOf,
   loadRoom,
+  nextIdx,
   restorePatient,
   type Room,
   saveStep,
@@ -101,7 +104,7 @@ export async function takeBack(
   const before = await roomBefore(room, turnIdx);
   await asLatest(room, async (tx) => {
     await claim(tx, room.session, before.change);
-    await eraseFrom(tx, room.session, turnIdx);
+    await eraseFrom(tx, room.session, turnIdx, before.changes);
     await restorePatient(tx, room.patient, before.room.patient);
   });
   return { text, session: await getSession(ownerEmail, sessionId) };
@@ -129,7 +132,7 @@ export async function reopenSession(
   const before = await roomBefore(room, from.idx);
   await asLatest(room, async (tx) => {
     await claim(tx, session, before.change);
-    await eraseFrom(tx, session, from.idx);
+    await eraseFrom(tx, session, from.idx, before.changes);
     await restorePatient(tx, patient, before.room.patient);
   });
   return {
@@ -165,7 +168,7 @@ export async function sayInstead(
   const result = resultOf(before.room, step);
   await asLatest(room, async (tx) => {
     await claim(tx, room.session, { ...before.change, ...step.session });
-    await eraseFrom(tx, room.session, turnIdx);
+    await eraseFrom(tx, room.session, turnIdx, before.changes);
     await restorePatient(tx, room.patient, before.room.patient);
     await writeStep(tx, before.room, step);
     if (tried && result.therapistIdx !== null) {
@@ -188,7 +191,7 @@ export async function deleteSession(
 ): Promise<{ id: string; patientName: string }> {
   const room = await loadRoom(ownerEmail, sessionId);
   await requireLatest(room);
-  const patient = await patientBefore(room, [], room.history);
+  const patient = await patientBefore(room);
   await asLatest(room, async (tx) => {
     await claim(tx, room.session, {});
     await tx
@@ -245,13 +248,18 @@ async function asLatest(room: Room, change: (tx: Tx) => Promise<void>): Promise<
   }
 }
 
-/** The room as it was just before a reply, and what has to change in the session to get there. */
+/**
+ * The room as it was just before a reply, and what has to change in the session
+ * to get there. Only what was said goes: a change made to the patient since then
+ * was made to them, not to the conversation, so it stays, and so does its line.
+ */
 async function roomBefore(
   room: Room,
   turnIdx: number,
-): Promise<{ room: Room; change: SessionChange }> {
-  const { session, history } = room;
+): Promise<{ room: Room; change: SessionChange; changes: TurnRow[] }> {
+  const { session, patient, history } = room;
   const kept = history.filter((turn) => turn.idx < turnIdx);
+  const removed = history.filter((turn) => turn.idx >= turnIdx);
   const change = {
     ...rewindClock(kept),
     status: "open" as const,
@@ -261,32 +269,52 @@ async function roomBefore(
     comesBack: null,
     stoppedAt: null,
   };
-  const patient = await patientBefore(
-    room,
-    kept,
-    history.filter((turn) => turn.idx >= turnIdx),
-  );
-  return { room: { session: { ...session, ...change }, patient, history: kept }, change };
+  let state = await stateBefore(room, kept, removed, patient.profile);
+  const changes: TurnRow[] = [];
+  for (const turn of removed) {
+    if (!turn.meta?.change) continue;
+    state = stateAfterChange(state, turn.meta.change.before, turn.meta.change.after);
+    const { trust, distress, ideation } = state;
+    changes.push({
+      ...turn,
+      idx: nextIdx(kept) + changes.length,
+      meta: { ...turn.meta, trust, distress, ideation },
+    });
+  }
+  return {
+    room: {
+      session: { ...session, ...change },
+      patient: { ...patient, state },
+      history: [...kept, ...changes],
+    },
+    change,
+    changes,
+  };
 }
 
-/** The patient as they were when only `kept` had been said, before any change that is being taken back with the rest. */
-async function patientBefore(
-  { session, patient }: Room,
-  kept: TurnRow[],
-  removed: TurnRow[],
-): Promise<Room["patient"]> {
+/** The patient as they were before the session, and before any change made to them in it. */
+async function patientBefore(room: Room): Promise<Room["patient"]> {
+  const { patient, history: removed } = room;
   const changes = removed.flatMap((turn) => (turn.meta?.change ? [turn.meta.change] : []));
   // Changed again since, outside this session: then that is who they are now.
   const undone = changes.length > 0 && isDeepStrictEqual(changes.at(-1)?.after, patient.profile);
   const profile = (undone && changes[0]?.before) || patient.profile;
-  const last =
-    kept.findLast((turn) => turn.meta)?.meta ??
-    (await asTheyCameIn(session.ownerEmail, patient.id, session.number));
-  const state = rewindState({
+  return { ...patient, profile, state: await stateBefore(room, [], removed, profile) };
+}
+
+/** How they were when only `kept` had been said. */
+async function stateBefore(
+  { session, patient }: Room,
+  kept: TurnRow[],
+  removed: TurnRow[],
+  profile: PatientProfile,
+): Promise<PatientState> {
+  return rewindState({
     current: patient.state,
     removed: removed.flatMap((turn) => (turn.meta ? [turn.meta] : [])),
-    last,
+    last:
+      kept.findLast((turn) => turn.meta)?.meta ??
+      (await asTheyCameIn(session.ownerEmail, patient.id, session.number)),
     initial: initialState(profile),
   });
-  return { ...patient, profile, state };
 }

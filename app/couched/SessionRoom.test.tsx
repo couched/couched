@@ -104,6 +104,28 @@ it("offers no next session with someone who has stopped coming, but a way to try
   expect(screen.getByRole("button", { name: "Next session with Ruth" })).toBeDefined();
 });
 
+it("says after a change what to do about what they already told you, once and only while it can be done", () => {
+  const changed = (idx: number) => ({
+    idx,
+    speaker: "note" as const,
+    text: "You changed Ruth’s profile: work.",
+    nonverbal: null,
+    changeId: `c${idx}`,
+  });
+  const hint = () => screen.queryAllByText(/Your change stays/);
+  const [asked, told] = SESSION.turns;
+  open({ ...SESSION, turns: [asked!, told!, changed(2), changed(3)] });
+  expect(hint()).toHaveLength(1);
+  expect(hint()[0]?.textContent).toContain("If Ruth already told you something");
+  cleanup();
+  // Nothing was said yet, so nothing can be at odds with it.
+  open({ ...SESSION, turns: [changed(0)] });
+  expect(hint()).toHaveLength(0);
+  cleanup();
+  open({ ...SESSION, status: "ended", turns: [asked!, told!, changed(2)] });
+  expect(hint()).toHaveLength(0);
+});
+
 it("says that time goes by while the next session is on its way", async () => {
   const { onNext } = open({ ...SESSION, status: "ended" });
   const started = Promise.withResolvers<void>();

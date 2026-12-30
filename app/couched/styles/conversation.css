@@ -216,6 +216,15 @@
   text-align: center;
   text-wrap: balance;
 }
+.room-note .aside {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.8125rem;
+}
+.room-note .aside b {
+  color: var(--ink-2);
+  font-weight: 600;
+}
 .room-note.bad,
 .row-error,
 .reply-error,

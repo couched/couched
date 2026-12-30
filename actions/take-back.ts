@@ -12,7 +12,7 @@ import {
 
 export default defineAction({
   description:
-    "Take back one of the therapist's replies and everything after it. The patient goes back to how they were before it and doesn't remember it. If the session had ended, it opens again. Returns the words taken back and the session as it is now. Can't be undone.",
+    "Take back one of the therapist's replies and everything after it. The patient goes back to how they felt before it and doesn't remember it; a change made to who they are stays. If the session had ended, it opens again. Returns the words taken back and the session as it is now. Can't be undone.",
   schema: z.object({
     sessionId: z.string().min(1).describe("The session id; the patient's latest"),
     turnIdx: z

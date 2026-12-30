@@ -94,7 +94,7 @@ export interface TurnMeta {
   told?: boolean;
   /** Once suicide has been spoken of: whether they've said yes to something definite for tonight. */
   agreed?: boolean | null;
-  /** On a change to the patient: who they were before and after, so taking it back can undo it. */
+  /** On a change to the patient: who they were before and after, so deleting the session can undo it. */
   change?: { before: PatientProfile; after: PatientProfile };
 }
 

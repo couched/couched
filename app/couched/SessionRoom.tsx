@@ -113,6 +113,14 @@ export function SessionRoom({
   const ended = session.status === "ended";
   const replies = session.turns.filter((turn) => turn.speaker === "therapist");
   const lastWords = session.turns.findLast((turn) => turn.speaker === "patient");
+  const lastChange = session.turns.findLast((turn) => turn.changeId);
+  /** The latest change, when they had already said something: what they said stays, and may not fit any more. */
+  const toldBefore =
+    latest &&
+    !ended &&
+    session.turns.some((turn) => turn.speaker === "patient" && turn.idx < (lastChange?.idx ?? 0))
+      ? lastChange
+      : null;
   const placeholder = ending
     ? `Last words to ${first}, if you like`
     : placeholderFor(session, first, replies.length > 0);
@@ -231,6 +239,12 @@ export function SessionRoom({
                           What changed
                         </button>
                       </>
+                    ) : null}
+                    {turn === toldBefore ? (
+                      <span className="aside">
+                        If {first} already told you something that doesn&rsquo;t fit now, press{" "}
+                        <b>Take back</b> under the reply of yours that led to it. Your change stays.
+                      </span>
                     ) : null}
                   </p>
                 );

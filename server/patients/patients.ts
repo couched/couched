@@ -175,7 +175,7 @@ export async function createPatient(
   return getPatientFile(ownerEmail, id);
 }
 
-/** Rewrites who they are. In the middle of a session it leaves a line in the room, and taking back what came before that line undoes it. */
+/** Rewrites who they are. In the middle of a session it leaves a line in the room, and both stay when a reply before it is taken back. */
 export async function changePatient(
   ownerEmail: string,
   id: string,

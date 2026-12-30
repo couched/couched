@@ -119,7 +119,7 @@ describe("taking a reply back", () => {
     expect(await words()).toEqual(["First session. You start."]);
   });
 
-  it("undoes a change made to them after that reply", async () => {
+  it("keeps a change made to them after that reply, with its line, and only what was said goes", async () => {
     const { therapistIdx } = await send("Hi.", ...says("Hello."));
     const angrier = { ...RUTH, hidden: { ...RUTH.hidden, personality: "Closed and cross." } };
     await changePatient(owner, patientId, "angrier", {
@@ -129,13 +129,44 @@ describe("taking a reply back", () => {
     expect((await loadPatient(owner, patientId)).profile.hidden.personality).toBe(
       "Closed and cross.",
     );
-    await takeBack(owner, sessionId, therapistIdx!);
+    const line = (await getSession(owner, sessionId)).turns.at(-1)!;
+    const { session } = await takeBack(owner, sessionId, therapistIdx!);
+    expect((await loadPatient(owner, patientId)).profile.hidden.personality).toBe(
+      "Closed and cross.",
+    );
+    expect(session.turns.map(({ idx }) => idx)).toEqual([0, 1]);
+    expect(session.turns.at(-1)).toEqual({ ...line, idx: 1 });
+    expect((await getPatientChanges(owner, patientId, line.changeId)).changes).toHaveLength(1);
+    // The next words come after it, and are answered by who they are now.
+    const engine = createFakeEngine(says("What."));
+    await sendToPatient(owner, sessionId, "Hi again.", { engine });
+    expect(JSON.stringify(engine.calls[0])).toContain("Closed and cross.");
+    expect((await words()).slice(-2)).toEqual(["Hi again.", "What."]);
+  });
+
+  it("keeps it too when other words are said instead, and drops it with the session", async () => {
+    const { therapistIdx } = await send("Hi.", ...says("Hello.", { trust: 0.5 }));
+    await editPatient(owner, patientId, { personality: "Closed and cross.", suicide: "none" });
+    await sayInstead(owner, sessionId, therapistIdx!, "Come in.", {
+      engine: createFakeEngine(says("Thanks.", { trust: 0.32 })),
+    });
+    expect(await words()).toEqual([
+      "First session. You start.",
+      "You changed Ruth’s profile: personality, suicide.",
+      "Come in.",
+      "Thanks.",
+    ]);
+    expect((await loadPatient(owner, patientId)).state).toMatchObject({
+      ideation: "none",
+      trust: 0.32,
+    });
+    await deleteSession(owner, sessionId);
     expect((await loadPatient(owner, patientId)).profile).toEqual(RUTH);
   });
 });
 
 describe("rewriting the profile", () => {
-  it("leaves a line saying which parts, never what they say, and taking back undoes it", async () => {
+  it("leaves a line saying which parts, never what they say, and taking back keeps it", async () => {
     const { therapistIdx } = await send("Hi.", ...says("Hello."));
     const profile = await editPatient(owner, patientId, {
       personality: "Closed and cross.",
@@ -145,18 +176,21 @@ describe("rewriting the profile", () => {
     expect((await words()).at(-1)).toBe("You changed Ruth’s profile: personality, suicide.");
     expect((await loadPatient(owner, patientId)).state.ideation).toBe("none");
     await takeBack(owner, sessionId, therapistIdx!);
-    expect((await loadPatient(owner, patientId)).profile).toEqual(RUTH);
+    const { profile: now, state } = await loadPatient(owner, patientId);
+    expect(now.hidden.personality).toBe("Closed and cross.");
+    expect(state.ideation).toBe("none");
   });
 
-  it("calls them by a new name until that is taken back", async () => {
+  it("calls them by a new name until the session is deleted", async () => {
     const { therapistIdx } = await send("Hi.", ...says("Hello."));
     await editPatient(owner, patientId, { name: "Rose Calloway" });
-    expect((await loadPatient(owner, patientId)).name).toBe("Rose Calloway");
     await takeBack(owner, sessionId, therapistIdx!);
+    expect((await loadPatient(owner, patientId)).name).toBe("Rose Calloway");
+    await deleteSession(owner, sessionId);
     expect((await loadPatient(owner, patientId)).name).toBe(RUTH.intake.name);
   });
 
-  it("can be shown afterwards, and is forgotten when it is taken back", async () => {
+  it("can be shown afterwards, and is forgotten with its session", async () => {
     await endSession(owner, sessionId, { engine: createFakeEngine([goes(), returns(true)]) });
     const angrier = { ...RUTH, hidden: { ...RUTH.hidden, personality: "Closed and cross." } };
     const engine = createFakeEngine([{ tool: angrier }]);
@@ -184,6 +218,8 @@ describe("rewriting the profile", () => {
     expect(await only("nope")).toEqual([]);
     await expect(getPatientChanges(someone(), patientId)).rejects.toThrow("No patient");
     await takeBack(owner, sessionId, therapistIdx!);
+    expect(await seen()).toEqual([edit, change]);
+    await deleteSession(owner, sessionId);
     expect(await seen()).toEqual([change]);
   });
 

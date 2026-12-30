@@ -52,8 +52,8 @@ export function FullProfile({
     <p className="profile-advice">
       You can change how {first} is, like more guarded or easily hurt, at any time. Facts are best
       changed before they come up. Say {first} told you “I’ve been married ten years” and you change
-      that to single: they’ll remember both, and may sound confused. To avoid that, first press{" "}
-      <b>Take back</b> under the reply of yours that led to it, then edit.
+      that to single: they’ll remember both, and may sound confused. If that happens, press{" "}
+      <b>Take back</b> under the reply of yours that led to it. Your change stays.
     </p>
   );
 

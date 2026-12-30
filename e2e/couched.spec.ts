@@ -107,6 +107,7 @@ test("the full profile opens beside their name, secrets behind one more click, a
 }) => {
   await signUp(page);
   await inSession(page);
+  await say(page, "What brings you here?");
   await page.getByRole("button", { name: "Full profile" }).click();
   const card = page.getByRole("dialog");
   await expect(card.getByText("Defence mechanisms")).toBeVisible();
@@ -142,6 +143,16 @@ test("the full profile opens beside their name, secrets behind one more click, a
     await expect(card.getByText("Earlier changes")).toHaveCount(0);
     await page.keyboard.press("Escape");
   }
+
+  // What was said goes, the changes stay: also when the page is opened again.
+  await expect(page.getByText(/Your change stays/)).toHaveCount(1);
+  await page.getByRole("button", { name: "Take back" }).click();
+  await expect(patientSays(page)).toHaveCount(0);
+  await expect(lines).toHaveCount(2);
+  await page.reload();
+  await expect(lines).toHaveCount(2);
+  await lines.first().click();
+  await expect(card.locator("ins")).toContainText("Loud, and sorry about it.");
 });
 
 test("a new reply is said letter by letter, and is there at once when it's read again", async ({

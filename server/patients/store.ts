@@ -8,7 +8,7 @@
 import { randomUUID } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 
-import { and, asc, desc, eq, gte, isNotNull, lt, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, isNotNull, lt, lte, notInArray, sql } from "drizzle-orm";
 
 import { getDb, schema } from "../db/index.js";
 import type { TurnMeta } from "../db/schema.js";
@@ -291,12 +291,31 @@ export async function writeStep(
 
 export const nextIdx = (history: Pick<TurnRow, "idx">[]): number => (history.at(-1)?.idx ?? -1) + 1;
 
-/** Takes the lines from `turnIdx` on out of the session, with everything written about them. The caller has claimed the session. */
-export async function eraseFrom(tx: Tx, session: SessionRow, turnIdx: number): Promise<void> {
+/** Takes the lines from `turnIdx` on out of the session, with everything written about them. The lines in `stay` move up instead. The caller has claimed the session. */
+export async function eraseFrom(
+  tx: Tx,
+  session: SessionRow,
+  turnIdx: number,
+  stay: TurnRow[],
+): Promise<void> {
   const { id, ownerEmail } = session;
-  await tx
-    .delete(turns)
-    .where(and(eq(turns.sessionId, id), eq(turns.ownerEmail, ownerEmail), gte(turns.idx, turnIdx)));
+  await tx.delete(turns).where(
+    and(
+      eq(turns.sessionId, id),
+      eq(turns.ownerEmail, ownerEmail),
+      gte(turns.idx, turnIdx),
+      notInArray(
+        turns.id,
+        stay.map((turn) => turn.id),
+      ),
+    ),
+  );
+  // In order, so each place is free by the time a line moves into it.
+  for (const { id: turnId, idx, meta } of stay)
+    await tx
+      .update(turns)
+      .set({ idx, meta })
+      .where(and(eq(turns.id, turnId), eq(turns.ownerEmail, ownerEmail)));
   await tx
     .delete(replyEvaluations)
     .where(
