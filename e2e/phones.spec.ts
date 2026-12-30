@@ -35,7 +35,14 @@ test("nothing sticks out, down to the narrowest", async ({ page }) => {
   const narrowest = { width: 280, height: 653 };
   await page.setViewportSize(narrowest);
   await page.goto("/");
-  expect(await outside(page)).toEqual([]);
+  for (const width of [320, narrowest.width]) {
+    await page.setViewportSize({ ...narrowest, width });
+    expect(await outside(page)).toEqual([]);
+    // Nor out of the box they are in.
+    const box = (await page.locator(".describe").boundingBox())!;
+    const first = (await page.getByRole("button", { name: "Random patient" }).boundingBox())!;
+    expect(first.x).toBeGreaterThan(box.x);
+  }
   await inSession(page);
   for (const width of [280, 320, 360, 393, 430]) {
     await page.setViewportSize({ ...narrowest, width });

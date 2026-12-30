@@ -10,6 +10,7 @@ import { AuthForm } from "./AuthForm";
 import { CoachMark } from "./CoachMark";
 import { GrowingText } from "./GrowingText";
 import { hintsFor } from "./hints";
+import { REPOSITORY } from "./repository";
 
 const SUGGESTIONS = hintsFor({ at: "describing" }).flatMap((hint) =>
   "fill" in hint ? [hint] : [],
@@ -125,7 +126,15 @@ export function Welcome({ text, onText, auth, onAuth, onAuthed, onBack, onContac
           </button>
         ))}
       </div>
-      <p className="also">Open source. Runs on your own machine.</p>
+      <p className="also">
+        <a className="open-source" href={REPOSITORY} target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true">
+            <use href="#i-github" />
+          </svg>
+          Open source <span className="visually-hidden">on GitHub</span>
+        </a>
+        <span>Runs on your own machine.</span>
+      </p>
       <nav className="more-links" aria-label="More about Couched">
         <a className="link" href="/how-it-works">
           How it works

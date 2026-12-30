@@ -119,6 +119,7 @@
 }
 .describe-acts {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 8px;
 }
@@ -158,9 +159,42 @@
   border-color: var(--p1);
 }
 .also {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
   margin-top: 40px;
   color: var(--mute);
   font-size: 0.875rem;
+}
+/* Its edge takes on the colours of the patient in the box, like everything else on the page. */
+.open-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 17px 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--pill);
+  background:
+    linear-gradient(var(--well), var(--well)) padding-box,
+    linear-gradient(120deg, var(--p1), var(--p2)) border-box;
+  color: var(--ink);
+  font-weight: 550;
+  text-decoration: none;
+  transition: box-shadow 0.3s;
+}
+.open-source svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.open-source:hover {
+  box-shadow: 0 0 26px -4px color-mix(in srgb, var(--p1) 60%, transparent);
+}
+.open-source:hover svg {
+  transform: rotate(-14deg) scale(1.18);
 }
 .more-links {
   display: flex;

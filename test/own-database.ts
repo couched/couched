@@ -10,4 +10,5 @@ afterAll(async () => {
   const { closeDbExec } = await import("@agent-native/core/db");
   await closeDbExec();
   await drop(name);
-});
+  // Clearing up can wait its turn when the machine is busy; that says nothing about the tests.
+}, 60_000);

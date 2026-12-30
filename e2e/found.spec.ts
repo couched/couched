@@ -42,6 +42,14 @@ test("what is somebody's own is never listed, and a page that isn't there says s
   expect((await request.get("/")).headers()["x-robots-tag"]).toBe("noindex");
 });
 
+test("the homepage leads to the code", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "Open source on GitHub" })).toHaveAttribute(
+    "href",
+    "https://github.com/couched/couched",
+  );
+});
+
 test("from the homepage to a skill, and on to practising", async ({ page }) => {
   const wrong: string[] = [];
   // Only Chrome and Firefox know this one, and Safari says so each time.

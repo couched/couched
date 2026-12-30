@@ -215,9 +215,6 @@
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .describe-acts {
-    flex-wrap: wrap;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   *,
