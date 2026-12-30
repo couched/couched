@@ -124,7 +124,7 @@ PatientProfile = {
 
 ### 5.2 Patient
 
-**The prompt is the first version's, kept as it was** (`server/agents/patient.ts`): who they are, eleven rules for staying them, how far along it is, and a reply of one to three sentences. One line is ours: what happened to them since the last session, a fact like the others. Versions with more in them (trust that had to be earned, things held back until an opening, walking out, last words at the door, weeks that went by) made people sound worked out instead of real, and were taken out on 25 December 2026. So don't add rules about how patients talk; change who they are instead.
+**The prompt is the first version's, kept as it was** (`server/agents/patient.ts`): who they are, eleven rules for staying them, how far along it is, and a reply of one to three sentences. Two things are ours: what happened to them since the last session, a fact like the others, and that the therapist's words are marked as said out loud, so whatever makes no sense gets the reaction it would in a room instead of being passed over. Versions with more in them (trust that had to be earned, things held back until an opening, walking out, last words at the door, weeks that went by) made people sound worked out instead of real, and were taken out on 25 December 2026. So don't add rules about how patients talk; change who they are instead.
 
 How far along it is comes from the conversation: every eight messages count for a session, so somebody can open up within one long talk (`server/domain/how-far-along.ts`). They have every word of the sessions before.
 
@@ -161,7 +161,7 @@ Every capability is an Agent-Native action in `actions/`, callable from the UI, 
 | `create-patient` | Description → profile, or `random: true`: age, background and work are picked in code (`server/domain/demographics.ts`), so random patients stay varied. |
 | `change-patient` | Plain-words change → updated profile, with the changed fields. In a session it holds from their next reply (`server/domain/change.ts`): name, email and what has been said stay, and a line in the room says so, for later feedback. |
 | `list-patients`, `get-patient-file` | Your patients; one file (intake only). |
-| `get-patient-changes` | What each change did to the profile, line by line as git shows it (`server/domain/diff.ts`), found by comparing the two (`server/domain/what-changed.ts`), not told by an AI. **What changed** on the line a change leaves, or asking the Coach, opens it. App only. |
+| `get-patient-changes` | What each change did to the profile, line by line as git shows it (`server/domain/diff.ts`), found by comparing the two (`server/domain/what-changed.ts`), not told by an AI. **What changed** on the line a change leaves and under the Coach's answer, or asking the Coach, opens it. App only. |
 | `get-patient-profile` | Everything about a patient, what they hold back included. App only: an assistant that knew it could give it away. |
 | `edit-patient-profile` | Rewrites parts of that profile, word for word. App only. |
 | `delete-patient` | Delete a patient and everything that belongs to them. |

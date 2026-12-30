@@ -57,7 +57,7 @@ describe("what the patient says", () => {
       sent.indexOf("*sits down* I'm so tired."),
     );
     expect(sent).not.toContain("First session.");
-    expect(sent).toContain("Therapist: How are you?");
+    expect(sent).toContain("The therapist says to you: “How are you?”");
     expect(systemPrompt).toContain("approximately session #2");
   });
 });

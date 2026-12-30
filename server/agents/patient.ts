@@ -116,16 +116,27 @@ const everything = ({ history, earlier = [] }: Talking): Exchange[] => [
 
 const sessionNow = ({ earlier = [] }: Talking) => (earlier.at(-1)?.number ?? 0) + 1;
 
-/** The conversation as it was, and what is wanted now with the last thing said. */
+const HEARD = "That was said out loud, and you heard every word of it.";
+
+/**
+ * The conversation as it was, and what is wanted now with the last thing said.
+ * The therapist's words are marked as said aloud. With only "Therapist:" before
+ * them, "Make her more guarded" was taken for a stage direction and passed over,
+ * where anyone would ask who is meant. That is all it says: nothing about how to
+ * answer.
+ */
 function asked(said: Exchange[], instruction: string): ChatTurn[] {
   const turns = said.map(({ speaker, text, nonverbal }): ChatTurn =>
     speaker === "patient"
       ? { role: "assistant", text: nonverbal ? `*${nonverbal}* ${text}` : text }
-      : { role: "user", text: `Therapist: ${text}` },
+      : { role: "user", text: `The therapist says to you: “${text}”` },
   );
   const last = turns.at(-1);
   if (last?.role !== "user") return [...turns, { role: "user", text: instruction }];
-  return [...turns.slice(0, -1), { role: "user", text: `${last.text}\n\n${instruction}` }];
+  return [
+    ...turns.slice(0, -1),
+    { role: "user", text: `${last.text}\n\n${HEARD}\n\n${instruction}` },
+  ];
 }
 
 /** The reply as it is shown. Only how it is written: stray quotes and asterisks, and "her cuff" for "my cuff". */
