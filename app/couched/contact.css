@@ -14,6 +14,8 @@
   background: none;
   color: var(--ink);
   overflow: visible;
+  /* A finger on the message moves the letter, never the page behind it. */
+  overscroll-behavior: contain;
 }
 .contact.nobody {
   --p1: #c3c8d1;
@@ -116,7 +118,6 @@
   padding: 0 18px 0 0;
   resize: none;
   scrollbar-gutter: stable;
-  overscroll-behavior: contain;
   background: linear-gradient(transparent calc(100% - 1px), var(--ruled) 0) 0 0 / calc(100% - 18px)
     var(--rule) repeat-y local;
 }

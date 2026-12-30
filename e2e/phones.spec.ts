@@ -101,3 +101,57 @@ test("no box makes an iPhone zoom in", async ({ page }) => {
     );
   expect(small).toEqual([]);
 });
+
+/** A finger put down on something and moved up, then down again. */
+async function drag(page: Page, on: string, by: number) {
+  const { x, y, width, height } = (await page.locator(on).boundingBox())!;
+  const finger = await page.context().newCDPSession(page);
+  const at = (moved: number) => ({ x: x + width / 2, y: y + height / 2 + moved });
+  await finger.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at(0)] });
+  for (let step = 1; step <= 10; step++)
+    await finger.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: [at((by * step) / 10)],
+    });
+  await finger.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+}
+
+test("with the keyboard open, a finger on a form still moves the page", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chrome can be given a finger that moves.");
+  const { width } = page.viewportSize()!;
+  await page.goto("/");
+  await page.getByRole("button", { name: "Contact" }).tap();
+  await page.locator(".letter-paper textarea").tap();
+  await page.setViewportSize({ width, height: 420 });
+  const letter = () => page.locator("dialog.contact").evaluate((el) => el.scrollTop);
+  await drag(page, ".letter-paper textarea", -120);
+  await expect.poll(letter).toBeGreaterThan(40);
+  await drag(page, ".letter-paper textarea", 160);
+  await expect.poll(letter).toBe(0);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.getByRole("button", { name: "Close" }).tap();
+
+  await page.getByRole("button", { name: "Sign up" }).tap();
+  await page.getByLabel("Email").tap();
+  await drag(page, "#d-email", -120);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(60);
+});
+
+test("with the keyboard open, what was said before can be read again", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "Only Chrome can be given a finger that moves.");
+  await inSession(page);
+  await page.locator("#say").tap();
+  await page.setViewportSize({ width: page.viewportSize()!.width, height: 380 });
+  const list = page.locator(".panel-chat .scroll");
+  const before = await list.evaluate((el) => (el.scrollTop = el.scrollHeight) && el.scrollTop);
+  expect(before).toBeGreaterThan(20);
+  await drag(page, ".panel-chat .scroll", 120);
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeLessThan(before);
+  await expect(page.locator("#say")).toBeFocused();
+});

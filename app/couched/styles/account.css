@@ -5,7 +5,9 @@
     0 0 0 1px color-mix(in srgb, var(--p1) 22%, transparent),
     0 30px 120px color-mix(in srgb, var(--p1) 26%, transparent);
 }
+/* Here the page scrolls, not the thread: a finger on the form has to move it, above all with the keyboard open. */
 .signing .scroll {
+  overscroll-behavior: auto;
   padding-bottom: 28px;
 }
 .signing .body > p {
