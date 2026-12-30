@@ -103,3 +103,7 @@ test("whoever came to practise a skill gets that skill once they have an account
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Asking about suicide").first()).toBeVisible();
 });
+
+test("a page answers whoever only asks whether it is there", async ({ request }) => {
+  for (const path of ["/", "/privacy"]) expect((await request.head(path)).status()).toBe(200);
+});
