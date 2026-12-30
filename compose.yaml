@@ -1,0 +1,49 @@
+# `docker compose up`, then open http://localhost:4280
+name: couched
+
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    command: sh -c "pnpm install --frozen-lockfile && node scripts/wait-for-db.mjs && pnpm exec agent-native dev --host 0.0.0.0 --port 4280 --strictPort"
+    ports:
+      - "127.0.0.1:${COUCHED_PORT:-4280}:4280"
+    environment:
+      DATABASE_URL: postgres://couched:couched@db:5432/couched
+      PORT: "4280"
+      HOST: 0.0.0.0
+      DO_NOT_TRACK: "1"
+      # No automatic "local dev" login: you sign up or log in on Couched's page.
+      AGENT_NATIVE_DISABLE_AUTO_DEV_ACCOUNT: "1"
+      # Browsers must not keep an old copy of the page: here it changes under them.
+      AGENT_NATIVE_SSR_CACHE: "off"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/app
+      - node_modules:/app/node_modules
+      - pnpm_store:/pnpm/store
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: pgvector/pgvector:pg17@sha256:5b07d56d9dff59b4dcfa6bb385f1870c9c4a2f30389bab4444e8d361e0739061
+    environment:
+      POSTGRES_USER: couched
+      POSTGRES_PASSWORD: couched
+      POSTGRES_DB: couched
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U couched -d couched"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  node_modules:
+  pnpm_store:
+  pgdata:
