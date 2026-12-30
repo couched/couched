@@ -98,7 +98,11 @@ export function AuthForm({
         </p>
         {person.place}
         <button className="btn" type="submit" disabled={sending}>
-          {sending ? (up ? "Creating…" : "Logging in…") : up ? "Create account" : "Log in"}
+          {sending
+            ? (person.waitingFor ?? (up ? "Creating…" : "Logging in…"))
+            : up
+              ? "Create account"
+              : "Log in"}
         </button>
       </form>
       <p className="fine">

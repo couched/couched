@@ -29,7 +29,18 @@
 }
 .person-check.asking {
   position: static;
+  display: grid;
+  gap: 8px;
+}
+.person-check.asking > div {
   min-height: 65px;
+}
+/* In the colour of what it stands on: the page is dark, the sheet in Contact is white. */
+.person-check p {
+  color: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
 }
 .field {
   display: grid;

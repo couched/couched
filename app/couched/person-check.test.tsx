@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
@@ -71,6 +71,46 @@ it("waits for the check, sends its token, and gets a new one for another try", a
   expect(turnstile.reset).toHaveBeenCalledWith("widget");
   asked.callback!("second");
   await waitFor(() => expect(tokens()).toEqual(["first", "second"]));
+});
+
+it("says there is a box to tick, for as long as that is what it waits for", async () => {
+  Element.prototype.scrollIntoView = () => undefined;
+  form("up", "key");
+  await waitFor(() => expect(turnstile.render).toHaveBeenCalled());
+  const button = () => document.querySelector(".btn")!.textContent;
+  await send();
+  expect(button()).toBe("Checking you’re a person…");
+  expect(screen.queryByText(/tick this box/)).toBeNull();
+  act(() => asked["before-interactive-callback"]!());
+  expect(screen.getByRole("status").textContent).toContain("tick this box");
+  expect(button()).toBe("Tick the box first");
+  act(() => asked["after-interactive-callback"]!());
+  expect(screen.queryByText(/tick this box/)).toBeNull();
+  sent.mockImplementation(() => new Promise(() => undefined));
+  await act(async () => asked.callback!("first"));
+  expect(button()).toBe("Creating…");
+  expect(tokens()).toEqual(["first"]);
+});
+
+it("gives up on Cloudflare after a while, but never on the person", async () => {
+  Element.prototype.scrollIntoView = () => undefined;
+  form("up", "key");
+  await waitFor(() => expect(turnstile.render).toHaveBeenCalled());
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  try {
+    act(() => asked["before-interactive-callback"]!());
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "someone@example.com" } });
+    const password = screen.getByLabelText(/Password/, { selector: "input" });
+    fireEvent.change(password, { target: { value: "long enough" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+    await act(() => vi.advanceTimersByTimeAsync(600_000));
+    expect(screen.queryByRole("alert")).toBeNull();
+    act(() => asked["after-interactive-callback"]!());
+    await act(() => vi.advanceTimersByTimeAsync(20_000));
+    expect(screen.getByRole("alert").textContent).toContain("couldn’t check");
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 it("says what to do when the check can't be done, and keeps the password", async () => {

@@ -116,7 +116,7 @@ export function Contact({
                 "This goes to whoever runs Couched. Please leave out anything about real clients."}
             </p>
             <button className="send-letter" type="submit" disabled={sending}>
-              {sending ? "Sending…" : "Send"}
+              {sending ? (person.waitingFor ?? "Sending…") : "Send"}
             </button>
           </footer>
         </form>
