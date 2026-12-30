@@ -37,7 +37,13 @@ jobs:
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+      # Twice more if a download fails.
+      - run: |
+          for wait in 10 30 0; do
+            pnpm install --frozen-lockfile && exit 0
+            sleep "$wait"
+          done
+          exit 1
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm format:check
@@ -58,7 +64,13 @@ jobs:
         with:
           persist-credentials: false
       - run: mkdir -p test-results
+      - name: Room on the disk
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift
+          df -h /
       - run: docker compose -f compose.e2e.yaml build app
+      # The steps in between aren't needed any more, and take several gigabytes.
+      - run: docker builder prune --all --force | tail -1
       - name: Known security holes in the production image
         run: >-
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
