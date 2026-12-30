@@ -4,7 +4,7 @@ import { goes, patientOf, returns, says, someone } from "../../test/people.js";
 import { createFakeEngine } from "../llm/fake-engine.js";
 import { coachContext } from "./coach-context.js";
 import { deleteSession, endSession, sendToPatient } from "./in-session.js";
-import { getPatientProfile } from "./patients.js";
+import { deletePatient, getPatientProfile } from "./patients.js";
 import { getSession, startSession } from "./sessions.js";
 
 const WEEK = "Rang Helen back on Sunday.";
@@ -76,5 +76,20 @@ describe("between two sessions", () => {
     });
     expect((await getPatientProfile(other, patientId)).lived).toEqual([]);
     quiet.mockRestore();
+  });
+
+  it("says so when they are deleted while it is being written", async () => {
+    const { owner, patientId } = await met();
+    const engine = createFakeEngine([lived(WEEK)]);
+    const starting = startSession(owner, patientId, {
+      engine: {
+        ...engine,
+        async *stream(options) {
+          await deletePatient(owner, patientId);
+          yield* engine.stream(options);
+        },
+      },
+    });
+    await expect(starting).rejects.toMatchObject({ code: "not-found" });
   });
 });

@@ -69,6 +69,13 @@ export async function startSession(
   const arrival = arrivalLine(number, weeks);
   const week = await weekBefore(patient, number, weeks, options);
   const started = await getDb().transaction(async (tx) => {
+    // They may have been deleted while their week was being written.
+    const [now] = await tx
+      .select({ state: patients.state })
+      .from(patients)
+      .where(and(eq(patients.id, patientId), eq(patients.ownerEmail, ownerEmail)))
+      .for("update");
+    if (!now) throw new PatientError("not-found", "No patient with that id.", 404);
     // Two clicks at once both get here; the second finds the number taken and joins the first.
     const made = await tx
       .insert(patientSessions)
@@ -76,12 +83,6 @@ export async function startSession(
       .onConflictDoNothing()
       .returning({ id: patientSessions.id });
     if (!made.length) return false;
-    const [now] = await tx
-      .select({ state: patients.state })
-      .from(patients)
-      .where(and(eq(patients.id, patientId), eq(patients.ownerEmail, ownerEmail)))
-      .for("update");
-    if (!now) throw new PatientError("not-found", "No patient with that id.", 404);
     await tx.insert(turns).values({
       id: randomUUID(),
       sessionId: id,
