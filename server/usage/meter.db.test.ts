@@ -8,6 +8,7 @@ import { getDb, schema } from "../db/index.js";
 import { MICROS, RUNNING } from "../domain/spending.js";
 import { setLimits, setPersonLimit, spentBy } from "./limits.js";
 import { asOneThing, LimitError, openCall, UnownedCall } from "./meter.js";
+import { myUse } from "./mine.js";
 
 const ADMIN = "admin@example.com";
 const START = new Date(0);
@@ -90,6 +91,14 @@ describe("the daily limit", () => {
     await expect(call(owner)).rejects.toMatchObject({ code: "paused" });
     await setLimits({ person: 0, site: 0 });
     await expect(call(ADMIN)).resolves.not.toBeNull();
+  });
+
+  it("doesn't show someone what is only set aside for calls still going", async () => {
+    const owner = someone();
+    await spend(owner, 30_000);
+    await Promise.all([call(owner), call(owner)]);
+    expect(await spentBy(owner, START, false)).toBe(30_000 + 2 * RUNNING);
+    expect((await myUse(owner)).spent).toBe(30_000);
   });
 
   it("goes on counting a call that was cut off, as the most it could have cost", async () => {

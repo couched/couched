@@ -4,7 +4,7 @@
  * Limits are on once an admin is named in COUCHED_ADMIN_EMAIL, which is what a
  * public site does. Running Couched for yourself, there are none.
  */
-import { and, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lt, ne, or, sql } from "drizzle-orm";
 
 import { forgetPause, goneAs, pausedBefore, stillHere } from "../account/gone.js";
 import { getDb, schema } from "../db/index.js";
@@ -91,6 +91,32 @@ export async function spentBy(
         inArray(modelCalls.ownerEmail, [ownerEmail, goneAs(ownerEmail)]),
         eq(modelCalls.ownKey, ownKey),
         gte(modelCalls.createdAt, since),
+      ),
+    );
+  return Number(row?.total ?? 0);
+}
+
+/** No request waits for the AI longer than this (server/llm/patience.ts gives up before). */
+const STILL_GOING_MS = 2 * 60_000;
+
+/**
+ * What to tell someone they have used since a moment. Without the calls going on
+ * right now: those count as the most they could cost, about ten times what they
+ * turn out to, and the number would jump up and fall back.
+ */
+export async function shownAsSpent(ownerEmail: string, since: Date): Promise<number> {
+  const [row] = await getDb()
+    .select({ total })
+    .from(modelCalls)
+    .where(
+      and(
+        inArray(modelCalls.ownerEmail, [ownerEmail, goneAs(ownerEmail)]),
+        eq(modelCalls.ownKey, false),
+        gte(modelCalls.createdAt, since),
+        or(
+          ne(modelCalls.outcome, RUNNING_CALL),
+          lt(modelCalls.createdAt, new Date(Date.now() - STILL_GOING_MS)),
+        ),
       ),
     );
   return Number(row?.total ?? 0);
