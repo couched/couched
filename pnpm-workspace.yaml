@@ -26,6 +26,7 @@ overrides:
   "@agent-native/core>minimatch": "^11.0.8"
   "@agent-native/core>@anthropic-ai/sdk": "^0.91.1"
   "@ag-ui/core>zod": "^4.6.7"
+  ws: "^8.23.4"
 
 patchedDependencies:
   # Passwords from 8 characters, not 12: the framework has no setting for it.
