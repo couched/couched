@@ -60,15 +60,17 @@
   width: min(720px, 100% - 32px);
   height: auto;
   min-height: 100svh;
-  padding: 84px 0 40px;
+  padding: 84px 0 20px;
 }
 .welcome {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100svh - 84px - 20px);
   text-align: center;
 }
 .welcome h1 {
+  margin-top: auto;
   font-size: clamp(38px, 5.4vw, 62px);
   font-weight: 650;
   line-height: 1.04;
@@ -104,7 +106,6 @@
 .describe textarea {
   display: block;
   width: 100%;
-  min-height: 104px;
   padding: 12px 14px;
   border: 0;
   background: none;
@@ -117,6 +118,51 @@
 ::placeholder {
   color: var(--mute);
 }
+/* Examples type themselves where the words will be, so both are set the same */
+.describe-box {
+  display: grid;
+  min-height: 104px;
+}
+.describe-box > * {
+  grid-area: 1 / 1;
+}
+.describe-box textarea {
+  position: relative;
+  min-height: 100%;
+}
+.example {
+  padding: 12px 14px;
+  color: var(--mute);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  pointer-events: none;
+}
+.example.room,
+.example .to-come,
+textarea:not(:placeholder-shown) ~ .example {
+  visibility: hidden;
+}
+/* Beside the words, not among them: a line would break at it */
+.cursor {
+  position: absolute;
+  width: 1.5px;
+  height: 1.15em;
+  margin-top: 0.18em;
+  background: var(--p1);
+}
+.cursor.waiting {
+  animation: blink 1.1s steps(1) infinite;
+}
+/* Theirs is there now */
+.describe:focus-within .cursor {
+  visibility: hidden;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
 .describe-acts {
   display: flex;
   flex-wrap: wrap;
@@ -127,83 +173,50 @@
 .describe-acts .ghost {
   height: 44px;
 }
-.starters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 16px;
-}
-.starter {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 40px;
-  padding: 0 16px 0 12px;
-  border: 1px solid var(--line-2);
-  border-radius: var(--pill);
-  background: color-mix(in srgb, var(--well) 55%, transparent);
-  color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 550;
-  transition: border-color 0.2s;
-}
-.starter i {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: linear-gradient(145deg, var(--p1), var(--p2));
-}
-.starter:hover,
-.starter[aria-pressed="true"] {
-  border-color: var(--p1);
-}
-.also {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 10px 14px;
-  margin-top: 40px;
-  color: var(--mute);
-  font-size: 0.875rem;
-}
-/* Its edge takes on the colours of the patient in the box, like everything else on the page. */
-.open-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  height: 40px;
-  padding: 0 17px 0 11px;
-  border: 1px solid transparent;
-  border-radius: var(--pill);
-  background:
-    linear-gradient(var(--well), var(--well)) padding-box,
-    linear-gradient(120deg, var(--p1), var(--p2)) border-box;
-  color: var(--ink);
-  font-weight: 550;
-  text-decoration: none;
-  transition: box-shadow 0.3s;
-}
-.open-source svg {
-  width: 20px;
-  height: 20px;
-  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
-}
-.open-source:hover {
-  box-shadow: 0 0 26px -4px color-mix(in srgb, var(--p1) 60%, transparent);
-}
-.open-source:hover svg {
-  transform: rotate(-14deg) scale(1.18);
-}
+/* At the bottom of the screen, and the rest in the middle of what is left */
 .more-links {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 22px;
-  margin-top: 2px;
+  gap: 0 26px;
+  margin-top: auto;
+  padding-top: 40px;
 }
 .more-links .link {
   padding: 8px 0;
   color: var(--ink-2);
   font-size: 0.875rem;
+  border-color: transparent;
+  text-decoration-color: transparent;
+}
+.more-links .link:hover {
+  border-color: currentColor;
+  text-decoration-color: currentColor;
+}
+.open-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.open-source svg {
+  width: 1em;
+  height: 1em;
+  /* Level with the capital, not with the line and its room below */
+  margin-top: -0.11em;
+  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.5, 1);
+}
+.open-source:hover svg {
+  transform: rotate(-14deg) scale(1.18);
+}
+/* All five in one row on a phone */
+@media (max-width: 480px) {
+  .more-links {
+    gap: 0 clamp(8px, 2.6vw, 12px);
+  }
+  .more-links .link {
+    font-size: 0.8125rem;
+  }
+  .open-source svg {
+    display: none;
+  }
 }

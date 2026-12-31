@@ -1,29 +1,31 @@
 /**
- * The homepage: one box that does the real thing. Describe a patient, or start
- * from a suggestion; the page takes on that patient's colours. Creating
+ * The homepage: one box that does the real thing. Until someone describes a
+ * patient it types out a few itself, and the page takes on their colours. Creating
  * one needs an account, so the box turns into the chat and the Coach asks for
  * it there. Signing in opens a clean home: nothing written here is carried over.
  */
-import { type FormEvent, useRef } from "react";
+import { type FormEvent, useRef, useState } from "react";
 
 import { AuthForm } from "./AuthForm";
 import { CoachMark } from "./CoachMark";
+import { Examples } from "./Examples";
 import { GrowingText } from "./GrowingText";
 import { hintsFor } from "./hints";
 import { REPOSITORY } from "./repository";
 
-const SUGGESTIONS = hintsFor({ at: "describing" }).flatMap((hint) =>
-  "fill" in hint ? [hint] : [],
-);
-const TINTS = ["priya", "owen", "marcus"] as const;
-
-/** The colours that go with what's in the box. */
-export const tintFor = (text: string) =>
-  TINTS[SUGGESTIONS.findIndex((hint) => hint.fill === text)] ?? "ruth";
+const QUESTION = "Who would you like to practise with?";
+/** What the box says until someone writes in it, and the colours the page takes on meanwhile. */
+const SAYS = [
+  QUESTION,
+  ...hintsFor({ at: "describing" }).flatMap((hint) => ("fill" in hint ? [hint.fill] : [])),
+];
+const TINTS = ["ruth", "priya", "owen", "marcus"] as const;
+export type Tint = (typeof TINTS)[number];
 
 interface Props {
   text: string;
   onText: (text: string) => void;
+  onTint: (tint: Tint) => void;
   auth: "up" | "in" | null;
   onAuth: (kind: "up" | "in") => void;
   onAuthed: (email: string) => void;
@@ -31,8 +33,18 @@ interface Props {
   onContact: () => void;
 }
 
-export function Welcome({ text, onText, auth, onAuth, onAuthed, onBack, onContact }: Props) {
+export function Welcome({
+  text,
+  onText,
+  onTint,
+  auth,
+  onAuth,
+  onAuthed,
+  onBack,
+  onContact,
+}: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
+  const [wrote, setWrote] = useState(false);
 
   function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -86,20 +98,30 @@ export function Welcome({ text, onText, auth, onAuth, onAuthed, onBack, onContac
         <label className="visually-hidden" htmlFor="describe">
           Describe a patient
         </label>
-        <GrowingText
-          id="describe"
-          box={box}
-          rows={3}
-          maxLength={2000}
-          value={text}
-          placeholder="Who would you like to practise with?"
-          onChange={(event) => onText(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
-            event.preventDefault();
-            submit();
-          }}
-        />
+        <div className="describe-box">
+          <GrowingText
+            id="describe"
+            box={box}
+            rows={3}
+            maxLength={2000}
+            value={text}
+            placeholder={wrote ? QUESTION : " "}
+            onChange={(event) => {
+              setWrote(true);
+              onText(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+              event.preventDefault();
+              submit();
+            }}
+          />
+          <Examples
+            texts={SAYS}
+            playing={!wrote}
+            onTurn={(turn) => onTint(TINTS[turn] ?? "ruth")}
+          />
+        </div>
         <div className="describe-acts">
           <button className="ghost" type="button" onClick={() => onAuth("up")}>
             Random patient
@@ -109,33 +131,15 @@ export function Welcome({ text, onText, auth, onAuth, onAuthed, onBack, onContac
           </button>
         </div>
       </form>
-      <div className="starters" aria-label="Suggestions">
-        {SUGGESTIONS.map((hint, n) => (
-          <button
-            key={hint.label}
-            className={`starter ${TINTS[n]}`}
-            type="button"
-            aria-pressed={text === hint.fill}
-            onClick={() => {
-              onText(hint.fill);
-              box.current?.focus();
-            }}
-          >
-            <i aria-hidden="true" />
-            {hint.label}
-          </button>
-        ))}
-      </div>
-      <p className="also">
-        <a className="open-source" href={REPOSITORY} target="_blank" rel="noopener noreferrer">
+      <nav className="more-links" aria-label="More about Couched">
+        <a className="link open-source" href={REPOSITORY} target="_blank" rel="noopener noreferrer">
           <svg aria-hidden="true">
             <use href="#i-github" />
           </svg>
-          Open source <span className="visually-hidden">on GitHub</span>
+          <span>
+            Open source <span className="visually-hidden">on GitHub</span>
+          </span>
         </a>
-        <span>Runs on your own machine.</span>
-      </p>
-      <nav className="more-links" aria-label="More about Couched">
         <a className="link" href="/how-it-works">
           How it works
         </a>

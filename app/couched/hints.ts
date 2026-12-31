@@ -27,15 +27,15 @@ export function hintsFor(moment: Moment): Hint[] {
       return [
         {
           label: "A nurse with panic attacks",
-          fill: "A nurse in her thirties with panic attacks. Jokes a lot, and cancels when sessions get close.",
+          fill: "A nurse in her thirties with panic attacks. Jokes a lot, and cancels when sessions get close. Difficulty level: beginner",
         },
         {
           label: "A widower who says he’s fine",
-          fill: "A widower in his sixties who says he’s fine. His daughter made him come. He isn’t sleeping.",
+          fill: "A widower in his sixties who says he’s fine. His daughter made him come. He isn’t sleeping. Difficulty level: standard",
         },
         {
           label: "A man sent by his work",
-          fill: "A man in his forties sent by work after shouting at a colleague. Thinks therapy is a waste of time.",
+          fill: "A man in his forties with BPD, sent by work after shouting at a colleague. Thinks therapy is a waste of time. Difficulty level: challenging",
         },
       ];
     case "made":

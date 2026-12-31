@@ -3,6 +3,9 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 const PASSWORD = "a long enough password";
+/** Signed in, at home. The homepage says it too, but only in its box and for the eye. */
+const atHome = (page: Page) =>
+  page.getByRole("paragraph").filter({ hasText: "Who would you like to practise with?" });
 const someone = () => `e2e-${crypto.randomUUID()}@example.com`;
 
 async function signUp(page: Page, email = someone()) {
@@ -11,7 +14,7 @@ async function signUp(page: Page, email = someone()) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
   return email;
 }
 const patientSays = (page: Page) => page.locator(".pt");
@@ -234,7 +237,7 @@ test("Home goes home, like the logo, also when a chat was open before the sessio
   await expect(page).toHaveURL(/\/practice/);
   await page.getByRole("button", { name: "Home", exact: true }).click();
   await expect(page).toHaveURL(/:\d+\/$/);
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
 });
 
 test("the open lists hide the chat behind them, also just after a patient is made", async ({
@@ -366,7 +369,7 @@ test("a click on a patient opens their latest session, and deleting is in there"
     // Already there after a session is deleted.
     const home = page.getByRole("button", { name: "Home", exact: true });
     if (await home.isVisible()) await home.click();
-    await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+    await expect(atHome(page)).toBeVisible();
     const opener = page.getByRole("button", { name: "Your patients, chats and practice" });
     if (await opener.isVisible()) await opener.click();
     await page.locator(".pat-name").click();
@@ -436,7 +439,7 @@ test("a patient who is insulted walks out and never comes back, unless it is tak
   await noAxeProblems(page);
 
   await page.getByRole("button", { name: "Home", exact: true }).click();
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
   await openPanel(page, "Your patients, chats and practice");
   await expect(page.getByText("Stopped coming")).toBeVisible();
   await page.locator(".pat-name").click();
@@ -482,7 +485,7 @@ test("refreshing while signed in never shows the homepage first", async ({ page 
   for (const part of [".stage", ".bar .right", ".glow"])
     await expect(page.locator(part)).toHaveCSS("opacity", "0");
   answer();
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
 });
 
 test("an ended session can be reopened, once there are none after it", async ({ page }) => {
@@ -610,7 +613,7 @@ test("logging in where an old login has run out still brings the lists", async (
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Log in" }).last().click();
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
   await openPanel(page, "Your patients, chats and practice");
   await expect(page.getByText("Skills you practise are kept here.")).toBeVisible();
   await expect(page.getByText("Couldn’t load these.")).toHaveCount(0);
@@ -635,7 +638,7 @@ test("when the server can't be reached, it doesn't look like being logged out", 
   await expect(page.getByRole("heading", { name: "Couldn’t connect" })).toBeVisible();
   await page.unroute("**/auth/session");
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
 });
 
 test("the admin's address needs the link from the log", async ({ page }) => {
@@ -682,7 +685,7 @@ test("the page runs every script it means to, and is refused none", async ({ pag
   await inSession(page);
   await say(page, "Hi.");
   await page.goto("/");
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
   expect(refused).toEqual([]);
   // Each page its own nonce, and kept by nobody.
   const nonces = [];
@@ -712,7 +715,7 @@ test("the form asks for as long a password as the server does", async ({ page })
   await page.getByLabel("Email").fill(someone());
   await field.fill("x".repeat(asked));
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("Who would you like to practise with?")).toBeVisible();
+  await expect(atHome(page)).toBeVisible();
 });
 
 test("scripts and styles are sent compressed, and unpack to the same thing", async ({ page }) => {

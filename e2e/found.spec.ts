@@ -42,6 +42,21 @@ test("what is somebody's own is never listed, and a page that isn't there says s
   expect((await request.get("/")).headers()["x-robots-tag"]).toBe("noindex");
 });
 
+test("the homepage's box types out patients until someone writes", async ({ page }) => {
+  // The tests ask for less motion, and then it stays still.
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const example = page.locator(".example.now");
+  await expect(example).toHaveText("Who would you like to practise with?");
+  // The question stays for twelve seconds first.
+  await expect(example).toContainText("A nurse in her thirties", { timeout: 20_000 });
+  const box = page.getByLabel("Describe a patient");
+  await expect(box).toHaveValue("");
+  await box.pressSequentially("A teacher");
+  await expect(box).toHaveValue("A teacher");
+  await expect(example).toHaveCount(0);
+});
+
 test("the homepage leads to the code", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "Open source on GitHub" })).toHaveAttribute(

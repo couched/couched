@@ -15,7 +15,7 @@ import { Icons } from "./Icons";
 import { morph } from "./morph";
 import { useNewest } from "./newest";
 import { TopBar } from "./TopBar";
-import { tintFor, Welcome } from "./Welcome";
+import { type Tint, Welcome } from "./Welcome";
 
 export default function CouchedPage({ stranger }: { stranger: boolean }) {
   const [who, setWho] = useState<WhoIsHere | null>(null);
@@ -65,6 +65,7 @@ function SignedOut({
   onContact: () => void;
 }) {
   const [text, setText] = useState("");
+  const [tint, setTint] = useState<Tint>("ruth");
   /** Signing up or logging in, in the chat. */
   const [auth, setAuth] = useState<"up" | "in" | null>(null);
   const navigate = useNavigate();
@@ -80,7 +81,7 @@ function SignedOut({
 
   const askAccount = (kind: "up" | "in") => morph(() => setAuth(kind));
   return (
-    <div className={`page ${tintFor(text)}`}>
+    <div className={`page ${tint}`}>
       <div className="glow" aria-hidden="true" />
       <Icons />
       <TopBar pending={!shown}>
@@ -96,6 +97,7 @@ function SignedOut({
         <Welcome
           text={text}
           onText={setText}
+          onTint={setTint}
           auth={auth}
           onAuth={askAccount}
           onAuthed={(email) => morph(() => onIn(email))}

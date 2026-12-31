@@ -15,7 +15,7 @@ The name: to couch something is to say it without quite saying it, and then ther
 ### Principles
 
 1. **One screen.** No dashboards or page-hopping. At home: the Coach, with your patients beside it. In a session: the patient, with the Coach beside them in a separate panel the patient never hears.
-2. **Fast to start.** From the homepage: Start a session, or Create a custom patient. An account comes first (email and password), then the patient walks straight in.
+2. **Fast to start.** From the homepage: Start a session, or Create a custom patient. Until someone writes in the homepage’s box, it types out three example patients by itself, and the page takes on their colours; with less motion asked for, it only asks who they’d like to practise with. An account comes first (email and password), then the patient walks straight in.
 3. **Like a real session.** The patient arrives, you speak first, time runs out, and they say goodbye on the way out.
 4. **Realistic by default.** Plain, sometimes dull talk instead of good lines. No badges or inner thoughts during a session unless you open their full profile, and nothing is judged until you ask.
 5. **Several points of view, each with a score.** CBT, DBT, person-centred, psychodynamic and general say what they make of a reply: a score out of 10, an assessment and what they would have said instead. While someone's safety is in question there is one score, on safety alone, and no approach can override it.
