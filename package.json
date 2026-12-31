@@ -27,7 +27,7 @@
   "dependencies": {
     "@agent-native/core": "0.241.1",
     "@agent-native/toolkit": "0.241.1",
-    "@ai-sdk/openai": "^3.0.53",
+    "@ai-sdk/openai": "^4.0.144",
     "@anthropic-ai/claude-code": "^2.1.346",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.1",
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
