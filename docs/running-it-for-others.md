@@ -64,11 +64,19 @@ git pull
 docker compose -f compose.production.yaml --env-file .env.production up -d --build
 ```
 
-The database is brought up to date first, and the app starts only if that worked.
+The database is brought up to date first, and the app starts only if that worked. Nothing answers for a few seconds meanwhile.
+
+After changing something in `.env.production`, this puts it to work without those seconds:
+
+```bash
+sh scripts/switch.sh
+```
+
+It starts a second copy beside the running one, moves people over once that one is healthy, and replaces the app. Whichever stops first finishes the replies it is writing. For half a minute both need to fit in the server's memory. It counts on the tunnel: a proxy of your own that asks port 4280 still gets no answer for a few seconds.
 
 ### By itself
 
-Every change on `main` that passes all the checks on GitHub becomes `ghcr.io/couched/couched:live`: the same image the browser went through. This fetches it, copies the database, switches over, and goes back to the version before if the new one doesn't start:
+Every change on `main` that passes all the checks on GitHub becomes `ghcr.io/couched/couched:live`: the same image the browser went through. This fetches it, copies the database and switches over in the same way, so nobody notices. If the new one doesn't start, the running one just goes on:
 
 ```bash
 sh scripts/update.sh
