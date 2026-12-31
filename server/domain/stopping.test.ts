@@ -50,5 +50,5 @@ it("still answers on a connection that was open when it was told to stop", async
   await ask(0);
   server.close();
   expect(await ask(0, port)).toBe("close");
-  await expect(ask(0, port)).rejects.toThrow("ECONNREFUSED");
+  await expect(ask(0, port)).rejects.toMatchObject({ code: "ECONNREFUSED" });
 });
