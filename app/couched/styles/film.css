@@ -47,29 +47,19 @@
   font-size: 0.875rem;
   font-weight: 450;
 }
-.if-tall {
-  display: none;
-}
-@media (orientation: portrait) {
-  .if-wide {
-    display: none;
-  }
-  .if-tall {
-    display: inline;
-  }
-}
-
 /* Always dark, whatever the page looks like: it's a cinema */
 .cinema {
-  --edge: 0px;
+  /* The room there is, as whoever watches sees it */
+  --wide: 100vw;
+  --high: 100dvh;
   position: fixed;
   inset: 0;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   place-items: center;
-  width: 100vw;
+  width: var(--wide);
   max-width: none;
-  height: 100dvh;
+  height: var(--high);
   max-height: none;
   margin: 0;
   padding: 56px 16px max(18px, env(safe-area-inset-bottom));
@@ -114,14 +104,17 @@
 }
 .cinema-screen {
   position: relative;
-  width: min(100%, (100dvh - 150px) * var(--shape));
+  border-radius: 18px;
+  /* The film's first picture, until the film has come */
+  background: center / cover no-repeat;
+  width: min(100%, (var(--high) - 150px) * var(--shape));
   aspect-ratio: var(--shape);
 }
 .cinema-screen video {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: 18px;
+  border-radius: inherit;
   box-shadow:
     0 0 0 1px rgb(255 255 255 / 0.12),
     0 40px 120px -20px rgb(0 0 0 / 0.75);
@@ -132,7 +125,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  width: min(100%, (100dvh - 150px) * var(--shape));
+  width: min(100%, (var(--high) - 150px) * var(--shape));
   min-width: min(100%, 420px);
   padding-top: 14px;
 }
@@ -239,7 +232,7 @@
   }
 }
 /* On a phone the film is the screen: no frame, and the buttons lie on it. Where
-   the screen is longer than the film, its edges melt into its own light. */
+   the screen has another shape than the film, its edges melt into its own light. */
 @media (max-width: 600px), (max-height: 500px) {
   .cinema {
     grid-template-rows: minmax(0, 1fr);
@@ -253,12 +246,12 @@
     filter: none;
   }
   .cinema-screen {
-    width: min(100vw, 100dvh * var(--shape));
+    width: min(var(--wide), var(--high) * var(--shape));
+    border-radius: 0;
     -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
     mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
   }
   .cinema-screen video {
-    border-radius: 0;
     box-shadow: none;
   }
   .cinema-under {
@@ -272,9 +265,42 @@
     background: rgb(0 0 0 / 0.28);
   }
 }
-@media (max-width: 600px) and (max-aspect-ratio: 9 / 16) {
+@media (max-width: 600px) and (min-aspect-ratio: 8 / 13),
+  (max-height: 500px) and (max-aspect-ratio: 13 / 8) {
   .cinema-screen {
     -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent);
     mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent);
+  }
+}
+/* Nearly the film's own shape: then it covers it all, and a sliver of its edge is lost */
+@media (max-width: 600px) and (min-aspect-ratio: 10 / 19) and (max-aspect-ratio: 8 / 13),
+  (max-height: 500px) and (min-aspect-ratio: 13 / 8) and (max-aspect-ratio: 19 / 10) {
+  .cinema-screen {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .cinema-screen video {
+    object-fit: cover;
+  }
+}
+/* Held upright: the film lies on its side, for whoever turns the phone, also
+   when the phone keeps its screen from turning. Its left is the phone's top. */
+@media (max-width: 600px) and (orientation: portrait) {
+  .cinema {
+    --wide: 100dvh;
+    --high: 100vw;
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .cinema-under {
+    padding-inline: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom));
+    padding-bottom: 8px;
+  }
+  .cinema-close {
+    top: 8px;
+    right: max(12px, env(safe-area-inset-bottom));
   }
 }

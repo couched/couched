@@ -14,42 +14,23 @@ export interface Film {
   parts: readonly { at: number; title: string }[];
 }
 
-const LENGTHS = { wide: 97.7, tall: 85.2 };
-
-export const FILMS: Record<"wide" | "tall", Film> = {
-  wide: {
-    src: `${FROM}/couched/film/wide.mp4`,
-    poster: "/film/wide.jpg",
-    shape: 16 / 9,
-    seconds: LENGTHS.wide,
-    parts: [
-      { at: 0, title: "Describe a patient" },
-      { at: 8, title: "They get in touch" },
-      { at: 11.5, title: "Hold a session" },
-      { at: 30.5, title: "Ask the Coach" },
-      { at: 37.4, title: "Where the answer comes from" },
-      { at: 40.4, title: "Change the patient" },
-      { at: 57.8, title: "Check a reply" },
-      { at: 67, title: "Say goodbye" },
-      { at: 76.9, title: "Get feedback" },
-      { at: 88.6, title: "Practise what you missed" },
-    ],
-  },
-  tall: {
-    src: `${FROM}/couched/film/tall.mp4`,
-    poster: "/film/tall.jpg",
-    shape: 9 / 16,
-    seconds: LENGTHS.tall,
-    parts: [
-      { at: 0, title: "Describe a patient" },
-      { at: 8.3, title: "They get in touch" },
-      { at: 13.4, title: "Hold a session" },
-      { at: 35.4, title: "Ask the Coach" },
-      { at: 46.5, title: "Where the answer comes from" },
-      { at: 50.8, title: "Change the patient" },
-      { at: 71.7, title: "See how you did" },
-    ],
-  },
+export const FILM: Film = {
+  src: `${FROM}/couched/film/wide.mp4`,
+  poster: "/film/wide.jpg",
+  shape: 16 / 9,
+  seconds: 97.7,
+  parts: [
+    { at: 0, title: "Describe a patient" },
+    { at: 8, title: "They get in touch" },
+    { at: 11.5, title: "Hold a session" },
+    { at: 30.5, title: "Ask the Coach" },
+    { at: 37.4, title: "Where the answer comes from" },
+    { at: 40.4, title: "Change the patient" },
+    { at: 57.8, title: "Check a reply" },
+    { at: 67, title: "Say goodbye" },
+    { at: 76.9, title: "Get feedback" },
+    { at: 88.6, title: "Practise what you missed" },
+  ],
 };
 
 /** 97.7 is 1:38. */
