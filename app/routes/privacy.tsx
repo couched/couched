@@ -111,6 +111,10 @@ export default function Privacy() {
             </a>
           </li>
         ) : null}
+        <li>
+          <b>GitHub,</b> only if you play the film on the homepage. It comes from there, so GitHub
+          sees your internet address.
+        </li>
         <li>The company whose servers this site runs on, which stores it all.</li>
       </ul>
 

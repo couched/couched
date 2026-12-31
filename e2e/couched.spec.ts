@@ -698,6 +698,23 @@ test("the page runs every script it means to, and is refused none", async ({ pag
   expect(nonces[0]).not.toBe(nonces[1]);
 });
 
+test("the film opens over the page, may be fetched, and gives the page back", async ({ page }) => {
+  let fetched = false;
+  await page.route("https://couched.github.io/**", (route) => {
+    fetched = true; // Only asked once the page's own policy has let it through.
+    return route.abort();
+  });
+  await page.goto("/");
+  const open = page.getByRole("button", { name: /See it in action/ });
+  await open.click();
+  const cinema = page.getByRole("dialog", { name: "Couched in action" });
+  await expect(cinema.getByRole("button", { name: "Hold a session" })).toBeVisible();
+  await expect.poll(() => fetched).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(cinema).toBeHidden();
+  await expect(open).toBeFocused();
+});
+
 test("the form asks for as long a password as the server does", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Sign up" }).click();

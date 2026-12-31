@@ -1,0 +1,280 @@
+/* ---------- The film: a quiet button on the homepage, and the cinema it opens ---------- */
+.film-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 4px 8px 4px 4px;
+  border: 0;
+  background: none;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+.film-open:hover {
+  color: var(--ink);
+}
+.film-play {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(
+    140deg,
+    color-mix(in srgb, var(--p1) 70%, transparent),
+    color-mix(in srgb, var(--p2) 45%, transparent)
+  );
+  color: #fff;
+  transition: transform 0.4s var(--ease);
+}
+.film-open:hover .film-play {
+  transform: scale(1.1);
+}
+.film-open.away .film-play {
+  visibility: hidden;
+}
+.film-play svg {
+  width: 13px;
+  height: 13px;
+  /* A triangle's middle is left of where it looks */
+  margin-left: 2px;
+}
+.film-says small {
+  margin-left: 8px;
+  color: var(--mute);
+  font-size: 0.875rem;
+  font-weight: 450;
+}
+.if-tall {
+  display: none;
+}
+@media (orientation: portrait) {
+  .if-wide {
+    display: none;
+  }
+  .if-tall {
+    display: inline;
+  }
+}
+
+/* Always dark, whatever the page looks like: it's a cinema */
+.cinema {
+  --edge: 0px;
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  place-items: center;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 56px 16px max(18px, env(safe-area-inset-bottom));
+  border: 0;
+  background: none;
+  color: #fff;
+  overflow: hidden;
+}
+.cinema::backdrop {
+  background: #050609;
+  animation: lights 0.6s ease both;
+}
+.cinema.leaving::backdrop,
+.cinema.leaving .cinema-light {
+  opacity: 0;
+  animation: none;
+  transition: opacity 0.4s ease;
+}
+.cinema.leaving :is(.cinema-under, .cinema-close) {
+  visibility: hidden;
+}
+@keyframes lights {
+  from {
+    opacity: 0;
+  }
+}
+.cinema-light {
+  position: absolute;
+  inset: -12%;
+  width: 124%;
+  height: 124%;
+  opacity: 0.85;
+  filter: blur(70px) saturate(1.5);
+  animation: lights 1.2s ease both;
+}
+.cinema-beside {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+}
+.cinema-screen {
+  position: relative;
+  width: min(100%, (100dvh - 150px) * var(--shape));
+  aspect-ratio: var(--shape);
+}
+.cinema-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 40px 120px -20px rgb(0 0 0 / 0.75);
+  cursor: pointer;
+}
+.cinema-under {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, (100dvh - 150px) * var(--shape));
+  min-width: min(100%, 420px);
+  padding-top: 14px;
+}
+/* Once the page behind has gone dark */
+.cinema-under,
+.cinema-close {
+  animation: lights 0.4s 0.45s ease backwards;
+  transition: opacity 0.5s;
+}
+.cinema.still {
+  cursor: none;
+}
+.cinema.still :is(.cinema-under, .cinema-close):not(:has(:focus-visible)) {
+  opacity: 0;
+}
+.cinema-under > button,
+.cinema-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+}
+:is(.cinema-under > button, .cinema-close):hover {
+  background: rgb(255 255 255 / 0.14);
+}
+.cinema-under svg,
+.cinema-close svg {
+  width: 18px;
+  height: 18px;
+}
+.cinema-close {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: 12px;
+}
+/* One piece for each part of the film, as long as the part is */
+.cinema-parts {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.cinema-parts button {
+  position: relative;
+  flex-basis: 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #fff;
+}
+.cinema-parts i {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(#fff, #fff) no-repeat 0 / calc(var(--seen) * 100%) 100%
+    rgb(255 255 255 / 0.28);
+  transition: height 0.2s;
+}
+.cinema-parts button:is(:hover, :focus-visible) i {
+  height: 9px;
+}
+.cinema-parts span {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: #fff;
+  color: #0b0c0f;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  transition:
+    opacity 0.15s,
+    transform 0.2s;
+  pointer-events: none;
+}
+.cinema-parts button:first-child span {
+  left: 0;
+  transform: translate(0, 6px);
+}
+.cinema-parts button:last-child span {
+  right: 0;
+  left: auto;
+  transform: translate(0, 6px);
+}
+/* A tap leaves a finger's label behind, so only for a mouse and the keyboard */
+.cinema-parts button:focus-visible span {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .cinema-parts button:hover span {
+    opacity: 1;
+  }
+}
+/* On a phone the film is the screen: no frame, and the buttons lie on it. Where
+   the screen is longer than the film, its edges melt into its own light. */
+@media (max-width: 600px), (max-height: 500px) {
+  .cinema {
+    grid-template-rows: minmax(0, 1fr);
+    padding: 0;
+  }
+  .cinema-light {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    filter: none;
+  }
+  .cinema-screen {
+    width: min(100vw, 100dvh * var(--shape));
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  }
+  .cinema-screen video {
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .cinema-under {
+    position: absolute;
+    inset: auto 0 0;
+    width: auto;
+    padding: 40px 10px max(8px, env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.55));
+  }
+  .cinema-close {
+    background: rgb(0 0 0 / 0.28);
+  }
+}
+@media (max-width: 600px) and (max-aspect-ratio: 9 / 16) {
+  .cinema-screen {
+    -webkit-mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent);
+    mask-image: linear-gradient(transparent, #000 4%, #000 96%, transparent);
+  }
+}

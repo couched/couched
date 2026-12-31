@@ -9,6 +9,7 @@ import { type FormEvent, useRef, useState } from "react";
 import { AuthForm } from "./AuthForm";
 import { CoachMark } from "./CoachMark";
 import { Examples } from "./Examples";
+import { Film } from "./Film";
 import { GrowingText } from "./GrowingText";
 import { hintsFor } from "./hints";
 import { REPOSITORY } from "./repository";
@@ -131,6 +132,7 @@ export function Welcome({
           </button>
         </div>
       </form>
+      <Film />
       <nav className="more-links" aria-label="More about Couched">
         <a className="link open-source" href={REPOSITORY} target="_blank" rel="noopener noreferrer">
           <svg aria-hidden="true">

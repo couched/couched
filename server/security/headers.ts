@@ -1,6 +1,7 @@
 /** What a browser may do with Couched's pages. The framework's defaults allow for apps shown inside other sites; Couched never is. */
 import { createHash } from "node:crypto";
 
+import { FROM } from "../../app/couched/film.js";
 import { CHALLENGES } from "./person-check.js";
 import { isReactsOwn, type ReactsOwn } from "./react-scripts.js";
 
@@ -46,6 +47,7 @@ export function contentSecurityPolicy(
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
+    `media-src ${FROM}`,
     // The development server tells the page about changes over a socket.
     `connect-src 'self'${options.dev ? " ws: wss:" : ""}`,
     "object-src 'none'",
