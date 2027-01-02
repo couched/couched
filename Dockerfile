@@ -5,7 +5,7 @@
 #   production   just those two, on an image with nothing else in it: no shell,
 #                no package manager, run as a user who can't write to it
 #                (compose.production.yaml)
-FROM node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624 AS base
+FROM node:26-bookworm@sha256:46b1474ea201f33d5e7e48161021d9951de265d886ec0e638ebfb430ac3e84be AS base
 # node-pty (a framework dependency) builds from source.
 RUN apt-get update \
   && apt-get install -y --no-install-recommends python3 make g++ \
